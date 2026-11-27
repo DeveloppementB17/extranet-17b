@@ -81,6 +81,7 @@
                 </div>
             </article>
 
+            {% if app.environment != 'prod' %}
             <article class="border-2 border-black flex flex-col p-6">
                 <h2 class="text-xl font-extrabold text-brand">Présentation extranet</h2>
                 <p class="mt-2 text-sm text-slate-600">
@@ -99,6 +100,7 @@
                     {% endif %}
                 </div>
             </article>
+            {% endif %}
 
             <article class="border-2 border-black flex flex-col p-6">
                 <h2 class="text-xl font-extrabold text-brand">Crédits temps</h2>
