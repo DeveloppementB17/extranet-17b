@@ -36,7 +36,7 @@
             </article>
 
             <article class="border-2 border-black flex flex-col p-6">
-                <h2 class="text-xl font-extrabold text-brand">Dossiers &amp; documents</h2>
+                <h2 class="text-xl font-extrabold text-brand">Fichiers</h2>
                 <p class="mt-2 text-sm text-slate-600">
                     Arborescence des dossiers, bibliothèque de fichiers et dépôt groupé pour le staff 17b.
                 </p>
@@ -47,19 +47,36 @@
                     </a>
                     <a class="inline-flex w-fit items-center gap-2 border border-slate-200 bg-white/90 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-white" href="{{ path('document_index') }}">
                         {{ icons.icon('document') }}
-                        Voir les documents
+                        Voir les fichiers
                     </a>
                     <a class="inline-flex w-fit items-center gap-2 border border-slate-200 bg-white/90 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-white" href="{{ path('document_batch_upload') }}">
+                        {{ icons.icon('upload') }}
+                        Ajouter des fichiers
+                    </a>
+                </div>
+            </article>
+
+            <article class="border-2 border-black flex flex-col p-6">
+                <h2 class="text-xl font-extrabold text-brand">Stratégie</h2>
+                <p class="mt-2 text-sm text-slate-600">
+                    Documents stratégiques et de pilotage, types et sujets associés.
+                </p>
+                <div class="mt-6 flex flex-col gap-3">
+                    <a class="inline-flex w-fit items-center gap-2 bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover" href="{{ path('strategie_index') }}">
+                        {{ icons.icon('document') }}
+                        Voir les documents
+                    </a>
+                    <a class="inline-flex w-fit items-center gap-2 border border-slate-200 bg-white/90 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-white" href="{{ path('strategie_batch_upload') }}">
                         {{ icons.icon('upload') }}
                         Ajouter des documents
                     </a>
                     <a class="inline-flex w-fit items-center gap-2 border border-slate-200 bg-white/90 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-white" href="{{ path('document_kind_index') }}">
                         {{ icons.icon('tag') }}
-                        Types (Stratégie)
+                        Gérer les types
                     </a>
                     <a class="inline-flex w-fit items-center gap-2 border border-slate-200 bg-white/90 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-white" href="{{ path('document_topic_index') }}">
                         {{ icons.icon('tag') }}
-                        Sujets (Stratégie)
+                        Gérer les sujets
                     </a>
                 </div>
             </article>
