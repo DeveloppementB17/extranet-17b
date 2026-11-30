@@ -26,6 +26,12 @@
                 <svg class="h-[22px] w-[22px] shrink-0 {{ routeName starts with 'time_credit_' ? 'text-black' : 'text-neutral-400' }}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6.025A7.5 7.5 0 1 0 17.975 14H10V6.025Z"/><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.5 3c-.169 0-.334.014-.5.025V11h7.975c.011-.166.025-.331.025-.5A7.5 7.5 0 0 0 13.5 3Z"/></svg>
                 Crédits temps
             </a>
+            {% if app.environment != 'prod' and is_granted('ROLE_17B_SEO') %}
+                <a href="{{ path('seo_dashboard') }}" data-tour="nav-seo" class="dashboard-nav-item flex items-center gap-3 py-2 font-['Sora',sans-serif] {{ routeName starts with 'seo_' ? 'font-extrabold' : 'font-normal' }}">
+                    <svg class="h-[22px] w-[22px] shrink-0 {{ routeName starts with 'seo_' ? 'text-black' : 'text-neutral-400' }}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9a3 3 0 0 1 3-3m-2 15h4m0-3c0-4.1 4-4.9 4-9A6 6 0 1 0 6 9c0 4 4 5 4 9h4Z"/></svg>
+                    Suivi SEO
+                </a>
+            {% endif %}
             {% if is_granted('ROLE_CUSTOMER_ADMIN') %}
                 <a href="{{ path('customer_user_index') }}" data-tour="nav-users" class="dashboard-nav-item flex items-center gap-3 py-2 font-['Sora',sans-serif] {{ routeName starts with 'customer_user_' ? 'font-extrabold' : 'font-normal' }}">
                     <svg class="h-[22px] w-[22px] shrink-0 stroke-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-3.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>

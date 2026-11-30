@@ -204,6 +204,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->is17bAdmin() || $this->is17bUser();
     }
 
+    /**
+     * Droit additionnel module suivi SEO (cumulable avec un rôle 17b).
+     */
+    public function is17bSeo(): bool
+    {
+        return \in_array('ROLE_17B_SEO', $this->roles, true);
+    }
+
     public function isCustomerAdmin(): bool
     {
         return \in_array('ROLE_CUSTOMER_ADMIN', $this->roles, true);

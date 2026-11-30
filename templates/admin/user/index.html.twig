@@ -159,7 +159,12 @@
                                     <span class="text-slate-400">—</span>
                                 {% endif %}
                             </td>
-                            <td class="px-4 py-3 text-slate-700">{{ u.primaryStoredRole|role_label }}</td>
+                            <td class="px-4 py-3 text-slate-700">
+                                {{ u.primaryStoredRole|role_label }}
+                                {% if u.is17bSeo %}
+                                    <span class="ml-2 inline-flex bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200">Suivi SEO</span>
+                                {% endif %}
+                            </td>
                             <td class="px-4 py-3 text-slate-700">{{ u.entreprise.name }}{% if u.entreprise.agency %} <span class="text-slate-500">(agence)</span>{% endif %}</td>
                             <td class="px-4 py-3 text-right">
                                 <div class="inline-flex items-center gap-2">

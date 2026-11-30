@@ -122,6 +122,28 @@
                     </a>
                 </div>
             </article>
+            {% if app.environment != 'prod' and is_granted('ROLE_17B_SEO') %}
+            <article class="border-2 border-black flex flex-col p-6">
+                <h2 class="text-xl font-extrabold text-brand">Suivi SEO</h2>
+                <p class="mt-2 text-sm text-slate-600">
+                    Activer le suivi par client, gérer les types et planifier ou déclarer des interventions SEO.
+                </p>
+                <div class="mt-6 flex flex-col gap-3">
+                    <a class="inline-flex w-fit items-center gap-2 bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover" href="{{ path('seo_dashboard') }}">
+                        {{ icons.icon('list') }}
+                        Voir le suivi SEO
+                    </a>
+                    <a class="inline-flex w-fit items-center gap-2 border border-slate-200 bg-white/90 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-white" href="{{ path('seo_intervention_new') }}">
+                        {{ icons.icon('plus-circle') }}
+                        Nouvelle intervention
+                    </a>
+                    <a class="inline-flex w-fit items-center gap-2 border border-slate-200 bg-white/90 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-white" href="{{ path('seo_type_index') }}">
+                        {{ icons.icon('tag') }}
+                        Gérer les types
+                    </a>
+                </div>
+            </article>
+            {% endif %}
             {% if app.environment != 'prod' %}
             <article class="border-2 border-black flex flex-col p-6">
                 <h2 class="text-xl font-extrabold text-brand">Anciennes données</h2>

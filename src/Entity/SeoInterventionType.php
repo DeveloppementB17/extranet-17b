@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\SeoInterventionTypeRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: SeoInterventionTypeRepository::class)]
+#[ORM\Table(name: 'seo_intervention_type')]
+#[ORM\UniqueConstraint(name: 'uniq_seo_intervention_type_name', columns: ['name'])]
+class SeoInterventionType
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 120)]
+    private string $name = '';
+
+    #[ORM\Column(options: ['default' => 0])]
+    private int $position = 0;
+
+    /**
+     * @var Collection<int, SeoIntervention>
+     */
+    #[ORM\OneToMany(mappedBy: 'type', targetEntity: SeoIntervention::class)]
+    private Collection $interventions;
+
+    public function __construct()
+    {
+        $this->interventions = new ArrayCollection();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function setName(string $name): self
+    {
+        $this->name = trim($name);
+
+        return $this;
+    }
+
+    public function getPosition(): int
+    {
+        return $this->position;
+    }
+
+    public function setPosition(int $position): self
+    {
+        $this->position = $position;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, SeoIntervention>
+     */
+    public function getInterventions(): Collection
+    {
+        return $this->interventions;
+    }
+
+    public function __toString(): string
+    {
+        return $this->name;
+    }
+}

@@ -45,7 +45,7 @@ class AppFixtures extends Fixture
         $adminTest = (new User())
             ->setEmail('admin-test@17b.test')
             ->setEntreprise($agency)
-            ->setRoles(['ROLE_17B_ADMIN']);
+            ->setRoles(['ROLE_17B_ADMIN', 'ROLE_17B_SEO']);
         $adminTest->setPassword($this->passwordHasher->hashPassword($adminTest, $password));
         $manager->persist($adminTest);
 

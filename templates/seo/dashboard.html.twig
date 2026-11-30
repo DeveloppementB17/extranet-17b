@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+{% import '_icon_macros.html.twig' as icons %}
+
+{% block title %}Suivi SEO{% endblock %}
+
+{% block body %}
+    <nav class="mb-4 font-['Proxima_Nova','Inter',sans-serif] text-base text-black" aria-label="Fil d'Ariane">
+        <a href="{{ path('app_home') }}" class="hover:underline">Tableau de bord</a>
+        <span class="text-neutral-400"> / </span>
+        <span class="font-medium" aria-current="page">Suivi SEO</span>
+    </nav>
+
+    <div class="panel py-8">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h1 class="text-5xl font-extrabold text-brand">Suivi SEO</h1>
+                <p class="mt-2 max-w-2xl text-m text-slate-600">
+                    Vue globale des accompagnements SEO actifs et des interventions ({{ month_label }} / {{ year_label }}).
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <a class="inline-flex items-center gap-2 bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover" href="{{ path('seo_intervention_new') }}">{{ icons.icon('plus') }}Intervention</a>
+                <a class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50" href="{{ path('seo_accompaniment_index') }}">Accompagnements</a>
+                <a class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50" href="{{ path('seo_type_index') }}">Types</a>
+            </div>
+        </div>
+
+        {% for message in app.flashes('success') %}
+            <div class="mt-4 border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ message }}</div>
+        {% endfor %}
+        {% for message in app.flashes('error') %}
+            <div class="mt-4 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ message }}</div>
+        {% endfor %}
+
+        <h2 class="mt-10 text-2xl font-extrabold text-brand">Accompagnements actifs</h2>
+        <div class="mt-4 overflow-hidden ring-1 ring-slate-200">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-brand-card text-slate-600 h-[66px]">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold text-black">Entreprise</th>
+                        <th class="px-4 py-3 font-semibold text-black">Mois ({{ month_label }})</th>
+                        <th class="px-4 py-3 font-semibold text-black">Année ({{ year_label }})</th>
+                        <th class="px-4 py-3 font-semibold text-black text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                    {% for row in rows %}
+                        {% set a = row.accompaniment %}
+                        <tr class="hover:bg-neutral-50">
+                            <td class="px-4 py-3 font-medium text-slate-900">{{ a.entreprise.name }}</td>
+                            <td class="px-4 py-3 text-slate-700">
+                                {{ row.used_month|duration_hours_minutes }}
+                                <span class="text-slate-400">/</span>
+                                {{ a.monthlyMinutes|duration_hours_minutes }}
+                            </td>
+                            <td class="px-4 py-3 text-slate-700">
+                                {{ row.used_year|duration_hours_minutes }}
+                                <span class="text-slate-400">/</span>
+                                {{ a.yearlyMinutes|duration_hours_minutes }}
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                                <a href="{{ path('seo_accompaniment_edit', { id: a.id }) }}" class="text-brand hover:underline">Configurer</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="px-4 py-6 text-slate-600">
+                                Aucun accompagnement SEO actif.
+                                <a href="{{ path('seo_accompaniment_new') }}" class="font-semibold text-brand underline underline-offset-2">Activer un client</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-10 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-2xl font-extrabold text-brand">Dernières interventions</h2>
+            <a href="{{ path('seo_intervention_index') }}" class="text-sm font-semibold text-brand underline underline-offset-2">Voir toutes</a>
+        </div>
+        <div class="mt-4 overflow-hidden ring-1 ring-slate-200">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-brand-card text-slate-600 h-[66px]">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold text-black">Entreprise</th>
+                        <th class="px-4 py-3 font-semibold text-black">Type</th>
+                        <th class="px-4 py-3 font-semibold text-black">Statut</th>
+                        <th class="px-4 py-3 font-semibold text-black">Durée</th>
+                        <th class="px-4 py-3 font-semibold text-black text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                    {% for intervention in recent_interventions %}
+                        <tr class="hover:bg-neutral-50">
+                            <td class="px-4 py-3 text-slate-900">{{ intervention.entreprise.name }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ intervention.type.name }}</td>
+                            <td class="px-4 py-3">
+                                {% if intervention.status == 'done' %}
+                                    <span class="inline-flex bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800 ring-1 ring-green-200">Réalisée</span>
+                                {% else %}
+                                    <span class="inline-flex bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">Planifiée</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3 text-slate-700">
+                                {% if intervention.durationMinutes is not null %}
+                                    {{ intervention.durationMinutes|duration_hours_minutes }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                                <a href="{{ path('seo_intervention_edit', { id: intervention.id }) }}" class="text-brand hover:underline">Modifier</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="px-4 py-6 text-slate-600">Aucune intervention pour le moment.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Controller\Seo;
+
+use App\Entity\SeoIntervention;
+use App\Entity\User;
+use App\Form\Seo\SeoInterventionForm;
+use App\Repository\EntrepriseRepository;
+use App\Repository\SeoInterventionRepository;
+use App\Repository\SeoInterventionTypeRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[Route('/seo/interventions')]
+#[IsGranted('ROLE_17B_SEO')]
+final class SeoInterventionController extends AbstractController
+{
+    #[Route('', name: 'seo_intervention_index', methods: ['GET'])]
+    public function index(
+        Request $request,
+        SeoInterventionRepository $interventionRepository,
+        EntrepriseRepository $entrepriseRepository,
+        SeoInterventionTypeRepository $typeRepository,
+    ): Response {
+        $entrepriseId = $request->query->getInt('entreprise');
+        $typeId = $request->query->getInt('type');
+        $status = (string) $request->query->get('status', '');
+
+        $entreprise = $entrepriseId > 0 ? $entrepriseRepository->find($entrepriseId) : null;
+        $type = $typeId > 0 ? $typeRepository->find($typeId) : null;
+        if ($status !== '' && !\in_array($status, SeoIntervention::statusValues(), true)) {
+            $status = '';
+        }
+
+        return $this->render('seo/intervention/index.html.twig', [
+            'interventions' => $interventionRepository->findFiltered($entreprise, $type, $status !== '' ? $status : null),
+            'entreprises' => $entrepriseRepository->findNonAgencyOrdered(),
+            'types' => $typeRepository->findAllOrdered(),
+            'filter_entreprise_id' => $entreprise?->getId(),
+            'filter_type_id' => $type?->getId(),
+            'filter_status' => $status,
+        ]);
+    }
+
+    #[Route('/nouveau', name: 'seo_intervention_new', methods: ['GET', 'POST'])]
+    public function new(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        EntrepriseRepository $entrepriseRepository,
+        SeoInterventionTypeRepository $typeRepository,
+    ): Response {
+        $intervention = new SeoIntervention();
+        $intervention->setStatus(SeoIntervention::STATUS_PLANNED);
+
+        $form = $this->createForm(SeoInterventionForm::class, $intervention, [
+            'entreprise_choices' => $entrepriseRepository->findNonAgencyOrdered(),
+            'type_choices' => $typeRepository->findAllOrdered(),
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var User $user */
+            $user = $this->getUser();
+            $intervention->setCreatedBy($user);
+            $this->normalizeDates($intervention);
+            $entityManager->persist($intervention);
+            $entityManager->flush();
+            $this->addFlash('success', 'Intervention SEO créée.');
+
+            return $this->redirectToRoute('seo_intervention_index');
+        }
+
+        return $this->render('seo/intervention/form.html.twig', [
+            'form' => $form,
+            'title' => 'Nouvelle intervention SEO',
+            'intervention' => $intervention,
+        ]);
+    }
+
+    #[Route('/{id}/modifier', name: 'seo_intervention_edit', methods: ['GET', 'POST'])]
+    public function edit(
+        Request $request,
+        SeoIntervention $intervention,
+        EntityManagerInterface $entityManager,
+        EntrepriseRepository $entrepriseRepository,
+        SeoInterventionTypeRepository $typeRepository,
+    ): Response {
+        $form = $this->createForm(SeoInterventionForm::class, $intervention, [
+            'entreprise_choices' => $entrepriseRepository->findNonAgencyOrdered(),
+            'type_choices' => $typeRepository->findAllOrdered(),
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->normalizeDates($intervention);
+            $entityManager->flush();
+            $this->addFlash('success', 'Intervention SEO mise à jour.');
+
+            return $this->redirectToRoute('seo_intervention_index');
+        }
+
+        return $this->render('seo/intervention/form.html.twig', [
+            'form' => $form,
+            'title' => 'Modifier l’intervention SEO',
+            'intervention' => $intervention,
+        ]);
+    }
+
+    #[Route('/{id}/supprimer', name: 'seo_intervention_delete', methods: ['POST'])]
+    public function delete(Request $request, SeoIntervention $intervention, EntityManagerInterface $entityManager): Response
+    {
+        if (!$this->isCsrfTokenValid('delete_seo_intervention'.$intervention->getId(), (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $entityManager->remove($intervention);
+        $entityManager->flush();
+        $this->addFlash('success', 'Intervention SEO supprimée.');
+
+        return $this->redirectToRoute('seo_intervention_index');
+    }
+
+    private function normalizeDates(SeoIntervention $intervention): void
+    {
+        if ($intervention->getStatus() === SeoIntervention::STATUS_DONE && $intervention->getDoneAt() === null) {
+            $intervention->setDoneAt(new \DateTimeImmutable('today'));
+        }
+        if ($intervention->getStatus() === SeoIntervention::STATUS_PLANNED && $intervention->getPlannedAt() === null) {
+            $intervention->setPlannedAt(new \DateTimeImmutable('today'));
+        }
+    }
+}

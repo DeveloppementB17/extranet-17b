@@ -24,6 +24,7 @@ final class RoleLabelExtension extends AbstractExtension
             'ROLE_CUSTOMER_ADMIN' => 'Administrateur client',
             'ROLE_17B_USER' => 'Utilisateur 17b',
             'ROLE_17B_ADMIN' => 'Administrateur 17b',
+            'ROLE_17B_SEO' => 'Suivi SEO',
         ];
 
         return $map[$role] ?? $role;

@@ -6,6 +6,7 @@ use App\Entity\Entreprise;
 use App\Entity\User;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
@@ -85,6 +86,14 @@ final class AdminUserType extends AbstractType
             'choice_label' => 'name',
         ]);
 
+        $builder->add('seoAccess', CheckboxType::class, [
+            'mapped' => false,
+            'required' => false,
+            'data' => $options['seo_access_data'],
+            'label' => 'Accès au module Suivi SEO',
+            'help' => 'Ajoute le droit ROLE_17B_SEO (cumulable avec le rôle 17b). Le module reste masqué en production.',
+        ]);
+
         $pwdConstraintsFirst = $options['require_password']
             ? [new NotBlank(message: 'Mot de passe requis.'), new Length(min: 8, max: 4096)]
             : [new Length(max: 4096)];
@@ -125,10 +134,12 @@ final class AdminUserType extends AbstractType
             'client_entreprise_choices' => [],
             'primary_role_data' => 'ROLE_CUSTOMER_USER',
             'managed_entreprises_data' => [],
+            'seo_access_data' => false,
         ]);
         $resolver->setAllowedTypes('entreprise_choices', 'array');
         $resolver->setAllowedTypes('client_entreprise_choices', 'array');
         $resolver->setAllowedTypes('primary_role_data', 'string');
         $resolver->setAllowedTypes('managed_entreprises_data', 'array');
+        $resolver->setAllowedTypes('seo_access_data', 'bool');
     }
 }

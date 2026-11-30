@@ -70,10 +70,26 @@
                     {{ adminForm.field_errors(form.lastName) }}
                 </div>
             </div>
+            {% set is_17b_staff_role = form.primaryRole.vars.data in ['ROLE_17B_ADMIN', 'ROLE_17B_USER'] %}
             <div>
                 {{ form_label(form.primaryRole, null, { label_attr: { class: 'block text-lg font-semibold text-brand mb-2' } }) }}
                 {{ form_widget(form.primaryRole, { attr: { class: 'block py-2.5 px-0 w-full text-lg text-heading bg-transparent border-0 border-slate-600 border-b border-default-medium focus:outline-none focus:ring-0', 'data-admin-user-form-target': 'roleSelect', 'data-action': 'admin-user-form#toggle' } }) }}
                 {{ adminForm.field_errors(form.primaryRole) }}
+            </div>
+            <div class="{{ is_17b_staff_role ? '' : 'hidden' }} rounded border border-slate-200 bg-slate-50 px-4 py-3" data-admin-user-form-target="seoAccessBlock">
+                <label class="flex cursor-pointer items-start gap-3 text-base text-slate-800">
+                    {{ form_widget(form.seoAccess, { attr: {
+                        class: 'mt-1 h-4 w-4 shrink-0 rounded border-slate-400 text-brand-primary focus:ring-brand-primary',
+                        disabled: not is_17b_staff_role,
+                    } }) }}
+                    <span>
+                        <span class="block text-lg font-semibold text-brand">{{ form.seoAccess.vars.label }}</span>
+                        {% if form.seoAccess.vars.help %}
+                            <span class="mt-1 block text-sm text-slate-600">{{ form.seoAccess.vars.help }}</span>
+                        {% endif %}
+                    </span>
+                </label>
+                {{ adminForm.field_errors(form.seoAccess) }}
             </div>
             <div data-select2-style="filter">
                 {{ form_label(form.entreprise, null, { label_attr: { class: 'block text-lg font-semibold text-brand mb-2' } }) }}
@@ -84,13 +100,13 @@
                 {{ form_help(form.entreprise) }}
                 {{ adminForm.field_errors(form.entreprise) }}
             </div>
-            <div class="hidden" data-admin-user-form-target="managedBlock">
+            <div class="{{ is_17b_staff_role ? '' : 'hidden' }}" data-admin-user-form-target="managedBlock">
                 {{ form_label(form.managedEntreprises, null, { label_attr: { class: 'block text-lg font-semibold text-brand mb-2' } }) }}
                 <ul class="my-2 space-y-2 bg-slate-50 px-3 py-3 ring-1 ring-slate-200">
                     {% for choice in form.managedEntreprises %}
                         <li>
                             <label class="flex cursor-pointer items-center gap-3 text-base text-slate-800">
-                                {{ form_widget(choice, { attr: { class: 'h-4 w-4 shrink-0 rounded border-slate-400 text-brand-primary focus:ring-brand-primary' } }) }}
+                                {{ form_widget(choice, { attr: { class: 'h-4 w-4 shrink-0 rounded border-slate-400 text-brand-primary focus:ring-brand-primary', disabled: not is_17b_staff_role } }) }}
                                 <span>{{ choice.vars.label }}</span>
                             </label>
                         </li>

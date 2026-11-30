@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['managedBlock', 'roleSelect', 'entrepriseSelect'];
+    static targets = ['managedBlock', 'seoAccessBlock', 'roleSelect', 'entrepriseSelect'];
 
     static values = {
         agencyEntrepriseId: Number,
@@ -21,6 +21,16 @@ export default class extends Controller {
         this.managedBlockTarget.querySelectorAll('input[type="checkbox"]').forEach((input) => {
             input.disabled = !showManaged;
         });
+
+        if (this.hasSeoAccessBlockTarget) {
+            this.seoAccessBlockTarget.classList.toggle('hidden', !is17bStaff);
+            this.seoAccessBlockTarget.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+                input.disabled = !is17bStaff;
+                if (!is17bStaff) {
+                    input.checked = false;
+                }
+            });
+        }
 
         if (is17bStaff && this.hasAgencyEntrepriseIdValue && this.hasEntrepriseSelectTarget) {
             const value = String(this.agencyEntrepriseIdValue);
