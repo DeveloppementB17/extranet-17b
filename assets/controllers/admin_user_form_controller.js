@@ -23,7 +23,13 @@ export default class extends Controller {
         });
 
         if (is17bStaff && this.hasAgencyEntrepriseIdValue && this.hasEntrepriseSelectTarget) {
-            this.entrepriseSelectTarget.value = String(this.agencyEntrepriseIdValue);
+            const value = String(this.agencyEntrepriseIdValue);
+            const select = this.entrepriseSelectTarget;
+            select.value = value;
+
+            if (window.jQuery?.(select).data('select2')) {
+                window.jQuery(select).val(value).trigger('change');
+            }
         }
     }
 }

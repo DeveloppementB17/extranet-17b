@@ -34,12 +34,19 @@
                     <option value="{{ role }}" {{ filter_role == role ? 'selected' : '' }}>{{ role|role_label }}</option>
                 {% endfor %}
             </select>
-            <select name="entreprise" class="border border-dark px-3 py-2 text-sm">
-                <option value="0">Toutes les entreprises</option>
-                {% for id, name in available_entreprises %}
-                    <option value="{{ id }}" {{ filter_entreprise == id ? 'selected' : '' }}>{{ name }}</option>
-                {% endfor %}
-            </select>
+            <div class="min-w-0" data-select2-style="filter">
+                <select
+                    name="entreprise"
+                    class="w-full border border-dark px-3 py-2 text-sm"
+                    data-entreprise-searchable
+                    data-placeholder="Toutes les entreprises"
+                >
+                    <option value="" {{ filter_entreprise == 0 ? 'selected' : '' }}>Toutes les entreprises</option>
+                    {% for id, name in available_entreprises %}
+                        <option value="{{ id }}" {{ filter_entreprise == id ? 'selected' : '' }}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
             <div class="flex gap-2 md:col-span-2 justify-end">
                 <button type="submit" class="inline-flex cursor-pointer items-center gap-2 bg-brand-primary px-4 py-2 text-sm font-semibold text-white">{{ icons.icon('filter') }}Filtrer</button>
 

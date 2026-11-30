@@ -75,9 +75,12 @@
                 {{ form_widget(form.primaryRole, { attr: { class: 'block py-2.5 px-0 w-full text-lg text-heading bg-transparent border-0 border-slate-600 border-b border-default-medium focus:outline-none focus:ring-0', 'data-admin-user-form-target': 'roleSelect', 'data-action': 'admin-user-form#toggle' } }) }}
                 {{ adminForm.field_errors(form.primaryRole) }}
             </div>
-            <div>
+            <div data-select2-style="filter">
                 {{ form_label(form.entreprise, null, { label_attr: { class: 'block text-lg font-semibold text-brand mb-2' } }) }}
-                {{ form_widget(form.entreprise, { attr: { class: 'block py-2.5 px-0 w-full text-lg text-heading bg-transparent border-0 border-slate-600 border-b border-default-medium focus:outline-none focus:ring-0', 'data-admin-user-form-target': 'entrepriseSelect' } }) }}
+                {{ form_widget(form.entreprise, { attr: form.entreprise.vars.attr|merge({
+                    class: 'block w-full border border-dark bg-white px-2 py-2 text-sm text-heading focus:outline-none',
+                    'data-admin-user-form-target': 'entrepriseSelect',
+                }) }) }}
                 {{ form_help(form.entreprise) }}
                 {{ adminForm.field_errors(form.entreprise) }}
             </div>
