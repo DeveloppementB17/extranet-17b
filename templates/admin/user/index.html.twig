@@ -109,7 +109,7 @@
         </div>
 
         <div class="mt-6 overflow-x-auto overflow-hidden ring-1 ring-slate-200">
-            <table class="w-full min-w-[820px] text-left text-sm">
+            <table class="w-full min-w-[920px] text-left text-sm">
                 <thead class="bg-brand-card text-slate-600 h-[66px]">
                     <tr>
                         {% set nextEmailDir = sort_field == 'email' and sort_direction == 'asc' ? 'desc' : 'asc' %}
@@ -121,6 +121,7 @@
                         <th class="px-4 py-3 font-semibold">
                             <a class="inline-flex items-center gap-1 text-black hover:underline" href="{{ path('admin_user_index', app.request.query.all|merge({ sort: 'email', dir: nextEmailDir })) }}">Email</a>
                         </th>
+                        <th class="px-4 py-3 font-semibold text-black">Nom</th>
                         <th class="px-4 py-3 font-semibold">
                             <a class="inline-flex items-center gap-1 text-black hover:underline" href="{{ path('admin_user_index', app.request.query.all|merge({ sort: 'role', dir: nextRoleDir })) }}">Rôle</a>
                         </th>
@@ -144,6 +145,13 @@
                                 >
                             </td>
                             <td class="px-4 py-3 font-medium text-slate-900">{{ u.email }}</td>
+                            <td class="px-4 py-3 text-slate-700">
+                                {% if u.firstName or u.lastName %}
+                                    {{ u.firstName }}{% if u.firstName and u.lastName %} {% endif %}{{ u.lastName }}
+                                {% else %}
+                                    <span class="text-slate-400">—</span>
+                                {% endif %}
+                            </td>
                             <td class="px-4 py-3 text-slate-700">{{ u.primaryStoredRole|role_label }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ u.entreprise.name }}{% if u.entreprise.agency %} <span class="text-slate-500">(agence)</span>{% endif %}</td>
                             <td class="px-4 py-3 text-right">
@@ -161,7 +169,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="5" class="px-4 py-6 text-slate-600">Aucun utilisateur.</td>
+                            <td colspan="6" class="px-4 py-6 text-slate-600">Aucun utilisateur.</td>
                         </tr>
                     {% endfor %}
                 </tbody>
