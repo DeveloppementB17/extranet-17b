@@ -39,13 +39,9 @@ final class SeoAccompanimentForm extends AbstractType
                 'label' => 'Suivi SEO actif',
                 'required' => false,
             ])
-            ->add('yearlyMinutes', IntegerType::class, [
-                'label' => 'Enveloppe annuelle (minutes)',
-                'constraints' => [new PositiveOrZero()],
-                'attr' => ['class' => $fieldClass, 'min' => 0],
-            ])
-            ->add('monthlyMinutes', IntegerType::class, [
-                'label' => 'Enveloppe mensuelle (minutes)',
+            ->add('yearlyHours', IntegerType::class, [
+                'label' => 'Enveloppe annuelle (heures)',
+                'help' => 'Indicateur annuel : le dépassement reste possible.',
                 'constraints' => [new PositiveOrZero()],
                 'attr' => ['class' => $fieldClass, 'min' => 0],
             ]);

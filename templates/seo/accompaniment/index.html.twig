@@ -35,8 +35,7 @@
                     <tr>
                         <th class="px-4 py-3 font-semibold text-black">Entreprise</th>
                         <th class="px-4 py-3 font-semibold text-black">Statut</th>
-                        <th class="px-4 py-3 font-semibold text-black">Annuel</th>
-                        <th class="px-4 py-3 font-semibold text-black">Mensuel</th>
+                        <th class="px-4 py-3 font-semibold text-black">Enveloppe annuelle</th>
                         <th class="px-4 py-3 font-semibold text-black text-right">Actions</th>
                     </tr>
                 </thead>
@@ -51,15 +50,14 @@
                                     <span class="inline-flex bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">Inactif</span>
                                 {% endif %}
                             </td>
-                            <td class="px-4 py-3 text-slate-700">{{ accompaniment.yearlyMinutes|duration_hours_minutes }}</td>
-                            <td class="px-4 py-3 text-slate-700">{{ accompaniment.monthlyMinutes|duration_hours_minutes }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ accompaniment.yearlyHours }}h</td>
                             <td class="px-4 py-3 text-right">
                                 <a href="{{ path('seo_accompaniment_edit', { id: accompaniment.id }) }}" class="text-brand hover:underline">Modifier</a>
                             </td>
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="5" class="px-4 py-6 text-slate-600">Aucun accompagnement configuré.</td>
+                            <td colspan="4" class="px-4 py-6 text-slate-600">Aucun accompagnement configuré.</td>
                         </tr>
                     {% endfor %}
                 </tbody>

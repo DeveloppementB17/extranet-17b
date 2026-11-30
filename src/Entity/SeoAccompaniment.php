@@ -22,13 +22,9 @@ class SeoAccompaniment implements EntrepriseOwnedInterface
     #[ORM\Column(options: ['default' => false])]
     private bool $enabled = false;
 
-    /** Enveloppe minutes par année civile. */
+    /** Enveloppe indicative en heures par année civile (dépassement autorisé). */
     #[ORM\Column(options: ['default' => 0])]
-    private int $yearlyMinutes = 0;
-
-    /** Enveloppe minutes par mois civil. */
-    #[ORM\Column(options: ['default' => 0])]
-    private int $monthlyMinutes = 0;
+    private int $yearlyHours = 0;
 
     #[ORM\Column(options: ['default' => 'CURRENT_TIMESTAMP'])]
     private \DateTimeImmutable $createdAt;
@@ -58,28 +54,22 @@ class SeoAccompaniment implements EntrepriseOwnedInterface
         return $this;
     }
 
-    public function getYearlyMinutes(): int
+    public function getYearlyHours(): int
     {
-        return $this->yearlyMinutes;
+        return $this->yearlyHours;
     }
 
-    public function setYearlyMinutes(int $yearlyMinutes): self
+    public function setYearlyHours(int $yearlyHours): self
     {
-        $this->yearlyMinutes = max(0, $yearlyMinutes);
+        $this->yearlyHours = max(0, $yearlyHours);
 
         return $this;
     }
 
-    public function getMonthlyMinutes(): int
+    /** Équivalent minutes pour comparer à la durée des interventions. */
+    public function getYearlyMinutesBudget(): int
     {
-        return $this->monthlyMinutes;
-    }
-
-    public function setMonthlyMinutes(int $monthlyMinutes): self
-    {
-        $this->monthlyMinutes = max(0, $monthlyMinutes);
-
-        return $this;
+        return $this->yearlyHours * 60;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

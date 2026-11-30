@@ -15,7 +15,7 @@
             <div>
                 <h1 class="text-5xl font-extrabold text-brand">Suivi SEO</h1>
                 <p class="mt-2 max-w-2xl text-m text-slate-600">
-                    Vue globale des accompagnements SEO actifs et des interventions ({{ month_label }} / {{ year_label }}).
+                    Vue globale des accompagnements SEO actifs et des interventions ({{ year_label }}). L’enveloppe annuelle est indicative : le dépassement est autorisé.
                 </p>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -38,8 +38,7 @@
                 <thead class="bg-brand-card text-slate-600 h-[66px]">
                     <tr>
                         <th class="px-4 py-3 font-semibold text-black">Entreprise</th>
-                        <th class="px-4 py-3 font-semibold text-black">Mois ({{ month_label }})</th>
-                        <th class="px-4 py-3 font-semibold text-black">Année ({{ year_label }})</th>
+                        <th class="px-4 py-3 font-semibold text-black">Consommation {{ year_label }}</th>
                         <th class="px-4 py-3 font-semibold text-black text-right">Actions</th>
                     </tr>
                 </thead>
@@ -48,15 +47,13 @@
                         {% set a = row.accompaniment %}
                         <tr class="hover:bg-neutral-50">
                             <td class="px-4 py-3 font-medium text-slate-900">{{ a.entreprise.name }}</td>
-                            <td class="px-4 py-3 text-slate-700">
-                                {{ row.used_month|duration_hours_minutes }}
+                            <td class="px-4 py-3 {{ row.over_budget ? 'text-amber-800 font-medium' : 'text-slate-700' }}">
+                                {{ row.used_year_minutes|duration_hours_minutes }}
                                 <span class="text-slate-400">/</span>
-                                {{ a.monthlyMinutes|duration_hours_minutes }}
-                            </td>
-                            <td class="px-4 py-3 text-slate-700">
-                                {{ row.used_year|duration_hours_minutes }}
-                                <span class="text-slate-400">/</span>
-                                {{ a.yearlyMinutes|duration_hours_minutes }}
+                                {{ a.yearlyHours }}h
+                                {% if row.over_budget %}
+                                    <span class="ml-2 inline-flex bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">Dépassé</span>
+                                {% endif %}
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <a href="{{ path('seo_accompaniment_edit', { id: a.id }) }}" class="text-brand hover:underline">Configurer</a>
@@ -64,7 +61,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="4" class="px-4 py-6 text-slate-600">
+                            <td colspan="3" class="px-4 py-6 text-slate-600">
                                 Aucun accompagnement SEO actif.
                                 <a href="{{ path('seo_accompaniment_new') }}" class="font-semibold text-brand underline underline-offset-2">Activer un client</a>
                             </td>

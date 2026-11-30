@@ -19,8 +19,6 @@ final class SeoDashboardController extends AbstractController
         SeoInterventionRepository $interventionRepository,
     ): Response {
         $now = new \DateTimeImmutable('now');
-        $monthStart = $now->modify('first day of this month')->setTime(0, 0);
-        $monthEnd = $monthStart->modify('+1 month');
         $yearStart = $now->setDate((int) $now->format('Y'), 1, 1)->setTime(0, 0);
         $yearEnd = $yearStart->modify('+1 year');
 
@@ -31,20 +29,19 @@ final class SeoDashboardController extends AbstractController
                 continue;
             }
 
-            $usedMonth = $interventionRepository->sumDoneMinutesForEntrepriseBetween($entreprise, $monthStart, $monthEnd);
-            $usedYear = $interventionRepository->sumDoneMinutesForEntrepriseBetween($entreprise, $yearStart, $yearEnd);
+            $usedYearMinutes = $interventionRepository->sumDoneMinutesForEntrepriseBetween($entreprise, $yearStart, $yearEnd);
+            $budgetMinutes = $accompaniment->getYearlyMinutesBudget();
 
             $rows[] = [
                 'accompaniment' => $accompaniment,
-                'used_month' => $usedMonth,
-                'used_year' => $usedYear,
+                'used_year_minutes' => $usedYearMinutes,
+                'over_budget' => $budgetMinutes > 0 && $usedYearMinutes > $budgetMinutes,
             ];
         }
 
         return $this->render('seo/dashboard.html.twig', [
             'rows' => $rows,
             'recent_interventions' => $interventionRepository->findFiltered(limit: 10),
-            'month_label' => $monthStart->format('m/Y'),
             'year_label' => $yearStart->format('Y'),
         ]);
     }
