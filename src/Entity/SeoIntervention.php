@@ -40,9 +40,6 @@ class SeoIntervention implements EntrepriseOwnedInterface
     #[ORM\Column(nullable: true)]
     private ?int $durationMinutes = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $gain = null;
-
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $plannedAt = null;
 
@@ -135,19 +132,6 @@ class SeoIntervention implements EntrepriseOwnedInterface
     public function setDurationMinutes(?int $durationMinutes): self
     {
         $this->durationMinutes = $durationMinutes !== null ? max(0, $durationMinutes) : null;
-
-        return $this;
-    }
-
-    public function getGain(): ?string
-    {
-        return $this->gain;
-    }
-
-    public function setGain(?string $gain): self
-    {
-        $gain = $gain !== null ? trim($gain) : null;
-        $this->gain = $gain === '' ? null : $gain;
 
         return $this;
     }

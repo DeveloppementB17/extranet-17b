@@ -61,18 +61,18 @@ final class SeoInterventionForm extends AbstractType
             ->add('description', TextareaType::class, [
                 'label' => 'Description',
                 'required' => false,
-                'attr' => ['class' => $fieldClass, 'rows' => 4, 'placeholder' => 'Facultatif'],
+                'attr' => [
+                    'class' => $fieldClass,
+                    'rows' => 8,
+                    'data-controller' => 'wysiwyg',
+                    'data-wysiwyg-height-value' => '280',
+                ],
             ])
             ->add('durationMinutes', IntegerType::class, [
                 'label' => 'Durée (minutes)',
                 'required' => false,
                 'constraints' => [new PositiveOrZero()],
                 'attr' => ['class' => $fieldClass, 'min' => 0, 'placeholder' => 'Facultatif'],
-            ])
-            ->add('gain', TextType::class, [
-                'label' => 'Gain',
-                'required' => false,
-                'attr' => ['class' => $fieldClass, 'placeholder' => 'Facultatif'],
             ])
             ->add('plannedAt', DateType::class, [
                 'label' => 'Date planifiée',
