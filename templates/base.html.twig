@@ -32,7 +32,7 @@
         <div class="pointer-events-none fixed inset-x-0 top-0 z-[9999] w-full" aria-live="polite">
             {% for label, messages in app.flashes %}
                 {% for message in messages %}
-                    {% set flashId = 'flash-' ~ label ~ '-' ~ loop.parent.index ~ '-' ~ loop.index %}
+                    {% set flashId = 'flash-' ~ label ~ '-' ~ loop.index %}
                     {% set isError = label == 'error' %}
                     <div
                         id="{{ flashId }}"
