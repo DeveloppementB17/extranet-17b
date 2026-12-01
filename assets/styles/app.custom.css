@@ -107,6 +107,21 @@
   text-shadow: none;
 }
 
+/* Centrage fiable des dialogs SEO (showModal) */
+dialog.seo-centered-dialog {
+  border: 0;
+  inset: 0;
+  margin: auto;
+  max-height: 85vh;
+  padding: 0;
+  position: fixed;
+  width: calc(100% - 2rem);
+}
+
+dialog.seo-centered-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
 /* Contenu HTML des guides SEO (Tailwind Preflight retire titres/listes) */
 .seo-rich-content {
   color: #334155;
