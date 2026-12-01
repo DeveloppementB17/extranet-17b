@@ -16,7 +16,8 @@
         <a class="block w-fit font-semibold text-brand underline underline-offset-2" href="{{ path('seo_dashboard') }}">← Retour au suivi SEO</a>
     </p>
 
-    <div class="panel py-8">
+    <div class="panel py-8" data-controller="checklist-filter seo-type-guide">
+        {% include 'seo/intervention/_type_guide_dialog.html.twig' with { types: types|default([]) } only %}
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h1 class="text-5xl font-extrabold text-brand">Types d’intervention SEO</h1>
             <a class="inline-flex items-center gap-2 bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover" href="{{ path('seo_type_new') }}">{{ icons.icon('plus') }}Nouveau type</a>
@@ -29,7 +30,20 @@
             <div class="mt-4 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ message }}</div>
         {% endfor %}
 
-        <div class="mt-6 overflow-hidden ring-1 ring-slate-200">
+        <div class="mt-6 max-w-xl">
+            <label class="sr-only" for="seo-type-search">Rechercher un type</label>
+            <input
+                id="seo-type-search"
+                type="search"
+                placeholder="Rechercher un sujet, un référent…"
+                autocomplete="off"
+                class="w-full border border-black px-3 py-2 text-sm"
+                data-checklist-filter-target="query"
+                data-action="input->checklist-filter#filter"
+            >
+        </div>
+
+        <div class="mt-4 overflow-hidden ring-1 ring-slate-200">
             <table class="w-full text-left text-sm">
                 <thead class="bg-brand-card text-slate-600 h-[66px]">
                     <tr>
@@ -41,12 +55,27 @@
                 </thead>
                 <tbody class="divide-y divide-slate-200 bg-white">
                     {% for type in types %}
-                        <tr class="hover:bg-neutral-50">
-                            <td class="px-4 py-3 text-slate-900">{{ type.name }}</td>
+                        {% set referent = type.developerReferent ? type.developerReferent.displayName : '' %}
+                        {% set guide_label = type.hasDescription ? 'renseigne' : 'a rediger' %}
+                        <tr
+                            class="hover:bg-neutral-50"
+                            data-checklist-filter-target="item"
+                            data-label="{{ type.name }} {{ referent }} {{ guide_label }}"
+                        >
+                            <td class="px-4 py-3 text-slate-900">
+                                {% include 'seo/intervention/_type_guide_trigger.html.twig' with { type: type } only %}
+                            </td>
                             <td class="px-4 py-3 text-slate-700">{{ type.developerReferent ? type.developerReferent.displayName : '—' }}</td>
                             <td class="px-4 py-3">
                                 {% if type.hasDescription %}
-                                    <span class="inline-flex bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800 ring-1 ring-green-200">Renseigné</span>
+                                    <button
+                                        type="button"
+                                        class="inline-flex bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800 ring-1 ring-green-200 hover:bg-green-100"
+                                        title="Voir le guide"
+                                        data-action="seo-type-guide#openFromTrigger"
+                                        data-type-id="{{ type.id }}"
+                                        data-type-name="{{ type.name }}"
+                                    >Renseigné</button>
                                 {% else %}
                                     <span class="inline-flex bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">À rédiger</span>
                                 {% endif %}
@@ -70,6 +99,9 @@
                             <td colspan="4" class="px-4 py-6 text-slate-600">Aucun type pour le moment.</td>
                         </tr>
                     {% endfor %}
+                    <tr class="hidden" data-checklist-filter-target="empty">
+                        <td colspan="4" class="px-4 py-6 text-slate-600">Aucun type ne correspond à la recherche.</td>
+                    </tr>
                 </tbody>
             </table>
         </div>

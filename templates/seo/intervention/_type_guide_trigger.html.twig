@@ -1,0 +1,19 @@
+{% import '_icon_macros.html.twig' as icons %}
+
+{# Affiche un type cliquable qui ouvre le guide HTML si disponible. #}
+<span class="inline-flex items-center gap-1.5">
+    {% if show_name|default(true) %}
+        <span>{{ type.name }}</span>
+    {% endif %}
+    {% if type.hasDescription %}
+        <button
+            type="button"
+            class="inline-flex size-5 shrink-0 items-center justify-center text-brand hover:text-brand-primary-hover"
+            title="Voir le guide : {{ type.name }}"
+            aria-label="Voir le guide {{ type.name }}"
+            data-action="seo-type-guide#openFromTrigger"
+            data-type-id="{{ type.id }}"
+            data-type-name="{{ type.name }}"
+        >{{ icons.icon('information-circle', 'h-4 w-4') }}</button>
+    {% endif %}
+</span>

@@ -8,6 +8,7 @@ use App\Form\Seo\SeoAccompanimentForm;
 use App\Repository\EntrepriseRepository;
 use App\Repository\SeoAccompanimentRepository;
 use App\Repository\SeoInterventionRepository;
+use App\Repository\SeoInterventionTypeRepository;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -34,6 +35,7 @@ final class SeoAccompanimentController extends AbstractController
         Request $request,
         SeoAccompaniment $accompaniment,
         SeoInterventionRepository $interventionRepository,
+        SeoInterventionTypeRepository $typeRepository,
     ): Response {
         $entreprise = $accompaniment->getEntreprise();
         if ($entreprise === null) {
@@ -123,6 +125,7 @@ final class SeoAccompanimentController extends AbstractController
             'over_budget' => $budgetMinutes > 0 && $usedYearMinutes > $budgetMinutes,
             'interventions' => $allInterventions,
             'calendar_months' => $calendarMonths,
+            'types' => $typeRepository->findAllOrdered(),
         ]);
     }
 

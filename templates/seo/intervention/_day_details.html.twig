@@ -6,7 +6,9 @@
             <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
                     <h3 class="text-sm font-bold text-slate-900">{{ intervention.displayTitle }}</h3>
-                    <p class="mt-0.5 text-xs text-slate-600">{{ intervention.type.name }}</p>
+                    <p class="mt-0.5 text-xs text-slate-600">
+                        {% include 'seo/intervention/_type_guide_trigger.html.twig' with { type: intervention.type } only %}
+                    </p>
                 </div>
                 {% if intervention.status == 'done' %}
                     <span class="inline-flex bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800 ring-1 ring-green-200">Réalisée</span>

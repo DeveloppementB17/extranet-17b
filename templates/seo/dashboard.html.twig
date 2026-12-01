@@ -10,7 +10,8 @@
         <span class="font-medium" aria-current="page">Suivi SEO</span>
     </nav>
 
-    <div class="panel py-8">
+    <div class="panel py-8" data-controller="seo-type-guide">
+        {% include 'seo/intervention/_type_guide_dialog.html.twig' with { types: subject_types|default([]) } only %}
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <h1 class="text-5xl font-extrabold text-brand">Suivi SEO</h1>
@@ -104,7 +105,9 @@
                 <tbody class="divide-y divide-slate-200 bg-white">
                     {% for type in subject_types %}
                         <tr class="hover:bg-neutral-50">
-                            <td class="px-4 py-3 font-medium text-slate-900">{{ type.name }}</td>
+                            <td class="px-4 py-3 font-medium text-slate-900">
+                                {% include 'seo/intervention/_type_guide_trigger.html.twig' with { type: type } only %}
+                            </td>
                             <td class="px-4 py-3 text-slate-700">{{ type.developerReferent ? type.developerReferent.displayName : '—' }}</td>
                             <td class="px-4 py-3 text-right">
                                 <a href="{{ path('seo_type_edit', { id: type.id }) }}" class="text-brand hover:underline">Assigner</a>
@@ -138,7 +141,9 @@
                     {% for intervention in recent_interventions %}
                         <tr class="hover:bg-neutral-50">
                             <td class="px-4 py-3 text-slate-900">{{ intervention.entreprise.name }}</td>
-                            <td class="px-4 py-3 text-slate-700">{{ intervention.type.name }}</td>
+                            <td class="px-4 py-3 text-slate-700">
+                                {% include 'seo/intervention/_type_guide_trigger.html.twig' with { type: intervention.type } only %}
+                            </td>
                             <td class="px-4 py-3">
                                 {% if intervention.status == 'done' %}
                                     <span class="inline-flex bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800 ring-1 ring-green-200">Réalisée</span>

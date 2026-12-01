@@ -16,7 +16,8 @@
         <a class="block w-fit font-semibold text-brand underline underline-offset-2" href="{{ path('seo_dashboard') }}">← Retour au suivi SEO</a>
     </p>
 
-    <div class="panel py-8">
+    <div class="panel py-8" data-controller="seo-type-guide">
+        {% include 'seo/intervention/_type_guide_dialog.html.twig' with { types: types|default([]) } only %}
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h1 class="text-5xl font-extrabold text-brand">Interventions SEO</h1>
             <a class="inline-flex items-center gap-2 bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover" href="{{ path('seo_intervention_new') }}">{{ icons.icon('plus') }}Nouvelle intervention</a>
@@ -77,7 +78,9 @@
                     {% for intervention in interventions %}
                         <tr class="hover:bg-neutral-50">
                             <td class="px-4 py-3 text-slate-900">{{ intervention.entreprise.name }}</td>
-                            <td class="px-4 py-3 text-slate-700">{{ intervention.type.name }}</td>
+                            <td class="px-4 py-3 text-slate-700">
+                                {% include 'seo/intervention/_type_guide_trigger.html.twig' with { type: intervention.type } only %}
+                            </td>
                             <td class="px-4 py-3 text-slate-700">{{ intervention.title ?: '—' }}</td>
                             <td class="px-4 py-3">
                                 {% if intervention.status == 'done' %}
