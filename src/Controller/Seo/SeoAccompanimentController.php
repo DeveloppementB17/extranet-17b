@@ -66,7 +66,6 @@ final class SeoAccompanimentController extends AbstractController
         $allInterventions = $interventionRepository->findFiltered($entreprise);
 
         $monthlyCounts = array_fill(1, 12, 0);
-        $monthlyMinutes = array_fill(1, 12, 0);
         /** @var array<string, list<SeoIntervention>> $byDay */
         $byDay = [];
 
@@ -80,13 +79,10 @@ final class SeoAccompanimentController extends AbstractController
 
             $month = (int) $date->format('n');
             ++$monthlyCounts[$month];
-            $monthlyMinutes[$month] += $intervention->getDurationMinutes() ?? 0;
 
             $dayKey = $date->format('Y-m-d');
             $byDay[$dayKey][] = $intervention;
         }
-
-        $maxMonthlyCount = max(1, ...array_values($monthlyCounts));
 
         $calendarMonths = [];
         for ($month = 1; $month <= 12; ++$month) {
@@ -112,9 +108,9 @@ final class SeoAccompanimentController extends AbstractController
             $calendarMonths[] = [
                 'number' => $month,
                 'full_label' => $this->frenchMonthLabel($month),
+                'short_label' => mb_substr($this->frenchMonthLabel($month), 0, 3),
                 'weeks' => $weeks,
                 'count' => $monthlyCounts[$month],
-                'minutes' => $monthlyMinutes[$month],
             ];
         }
 
@@ -127,8 +123,6 @@ final class SeoAccompanimentController extends AbstractController
             'over_budget' => $budgetMinutes > 0 && $usedYearMinutes > $budgetMinutes,
             'interventions' => $allInterventions,
             'calendar_months' => $calendarMonths,
-            'monthly_counts' => $monthlyCounts,
-            'max_monthly_count' => $maxMonthlyCount,
         ]);
     }
 

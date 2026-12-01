@@ -74,7 +74,13 @@
         </div>
 
         <div class="mt-10 flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-2xl font-extrabold text-brand">Fréquence {{ year }}</h2>
+            <div>
+                <h2 class="text-2xl font-extrabold text-brand">Calendrier {{ year }}</h2>
+                <p class="mt-1 text-xs text-slate-600">
+                    <span class="inline-block size-2.5 bg-green-600 align-middle"></span> Réalisée
+                    <span class="ml-3 inline-block size-2.5 bg-amber-500 align-middle"></span> Planifiée
+                </p>
+            </div>
             <div class="flex items-center gap-2 text-sm">
                 <a class="border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50" href="{{ path('seo_accompaniment_show', { id: accompaniment.id, year: year - 1 }) }}">← {{ year - 1 }}</a>
                 <span class="px-2 font-bold text-slate-900">{{ year }}</span>
@@ -82,62 +88,36 @@
             </div>
         </div>
 
-        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-            {% for month in 1..12 %}
-                {% set count = monthly_counts[month] %}
-                {% set height = count == 0 ? 4 : ((count / max_monthly_count) * 100)|round %}
-                <div class="flex flex-col justify-end ring-1 ring-slate-200 bg-white p-3">
-                    <div class="mb-2 flex h-20 items-end">
-                        <div class="w-full bg-brand-primary" style="height: {{ height }}%" title="{{ count }} intervention(s)"></div>
-                    </div>
-                    <div class="text-xs font-semibold text-slate-800">{{ calendar_months[month - 1].full_label|slice(0, 3) }}</div>
-                    <div class="text-xs text-slate-500">{{ count }} · {{ calendar_months[month - 1].minutes|duration_hours_minutes }}</div>
-                </div>
-            {% endfor %}
-        </div>
-
-        <h2 class="mt-10 text-2xl font-extrabold text-brand">Calendrier annuel</h2>
-        <p class="mt-1 text-sm text-slate-600">
-            <span class="inline-block h-2.5 w-2.5 bg-green-600 align-middle"></span> Réalisée
-            <span class="ml-3 inline-block h-2.5 w-2.5 bg-amber-500 align-middle"></span> Planifiée
-        </p>
-
-        <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {% for month in calendar_months %}
-                <div class="ring-1 ring-slate-200 bg-white p-3">
-                    <div class="mb-2 flex items-baseline justify-between">
-                        <h3 class="text-sm font-extrabold text-slate-900">{{ month.full_label }}</h3>
-                        <span class="text-xs text-slate-500">{{ month.count }} interv.</span>
+                <div class="bg-white p-2 ring-1 ring-slate-200">
+                    <div class="mb-1 flex items-baseline justify-between gap-1">
+                        <h3 class="text-[11px] font-bold uppercase tracking-wide text-slate-800">{{ month.short_label }}</h3>
+                        {% if month.count > 0 %}
+                            <span class="text-[10px] font-semibold text-slate-500">{{ month.count }}</span>
+                        {% endif %}
                     </div>
-                    <div class="grid grid-cols-7 gap-0.5 text-center text-[10px] text-slate-400">
+                    <div class="grid grid-cols-7 gap-px text-center text-[9px] leading-none text-slate-400">
                         <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
                     </div>
                     {% for week in month.weeks %}
-                        <div class="mt-0.5 grid grid-cols-7 gap-0.5">
+                        <div class="mt-px grid grid-cols-7 gap-px">
                             {% for weekday in 1..7 %}
                                 {% set cell = week[weekday] %}
                                 {% if cell is null %}
-                                    <div class="aspect-square"></div>
+                                    <div class="h-4"></div>
                                 {% else %}
                                     {% set day_statuses = cell.interventions|map(i => i.status) %}
                                     {% set has_done = 'done' in day_statuses %}
                                     {% set has_planned = 'planned' in day_statuses %}
                                     <div
-                                        class="aspect-square flex flex-col items-center justify-center text-[10px] ring-1 ring-slate-100
+                                        class="flex h-4 items-center justify-center text-[9px] leading-none
                                             {{ cell.interventions|length ? 'font-bold' : 'text-slate-500' }}
-                                            {{ has_done ? 'bg-green-50 text-green-900' : (has_planned ? 'bg-amber-50 text-amber-900' : 'bg-white') }}"
+                                            {{ has_done ? 'bg-green-600 text-white' : (has_planned ? 'bg-amber-500 text-white' : '') }}"
                                         {% if cell.interventions|length %}
                                             title="{% for intervention in cell.interventions %}{{ intervention.displayTitle }} ({{ intervention.status == 'done' ? 'réalisée' : 'planifiée' }}){% if not loop.last %} · {% endif %}{% endfor %}"
                                         {% endif %}
-                                    >
-                                        <span>{{ cell.day }}</span>
-                                        {% if cell.interventions|length %}
-                                            <span class="mt-0.5 flex gap-0.5">
-                                                {% if has_done %}<span class="h-1 w-1 rounded-full bg-green-600"></span>{% endif %}
-                                                {% if has_planned %}<span class="h-1 w-1 rounded-full bg-amber-500"></span>{% endif %}
-                                            </span>
-                                        {% endif %}
-                                    </div>
+                                    >{{ cell.day }}</div>
                                 {% endif %}
                             {% endfor %}
                         </div>
