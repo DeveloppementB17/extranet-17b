@@ -2,14 +2,17 @@
 
 namespace App\Controller\Seo;
 
+use App\Entity\Entreprise;
 use App\Entity\SeoAccompaniment;
 use App\Entity\SeoIntervention;
+use App\Entity\User;
 use App\Form\Seo\SeoAccompanimentForm;
 use App\Repository\EntrepriseRepository;
 use App\Repository\SeoAccompanimentRepository;
 use App\Repository\SeoInterventionRepository;
 use App\Repository\SeoInterventionTypeRepository;
 use App\Repository\UserRepository;
+use App\Tenant\ManagedClientContext;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -23,10 +26,18 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class SeoAccompanimentController extends AbstractController
 {
     #[Route('', name: 'seo_accompaniment_index', methods: ['GET'])]
-    public function index(SeoAccompanimentRepository $accompanimentRepository): Response
-    {
+    public function index(
+        SeoAccompanimentRepository $accompanimentRepository,
+        ManagedClientContext $managedClientContext,
+    ): Response {
+        /** @var User $user */
+        $user = $this->getUser();
+        $forcedEntreprise = $managedClientContext->getSelectedManagedEntreprise($user);
+        $forcedEntrepriseIds = $managedClientContext->getForcedEntrepriseIds($user);
+
         return $this->render('seo/accompaniment/index.html.twig', [
-            'accompaniments' => $accompanimentRepository->findAllWithEntrepriseOrdered(),
+            'accompaniments' => $accompanimentRepository->findAllWithEntrepriseOrdered($forcedEntreprise, $forcedEntrepriseIds),
+            'selected_entreprise' => $forcedEntreprise,
         ]);
     }
 
@@ -36,10 +47,20 @@ final class SeoAccompanimentController extends AbstractController
         SeoAccompaniment $accompaniment,
         SeoInterventionRepository $interventionRepository,
         SeoInterventionTypeRepository $typeRepository,
+        ManagedClientContext $managedClientContext,
     ): Response {
         $entreprise = $accompaniment->getEntreprise();
         if ($entreprise === null) {
             throw $this->createNotFoundException('Entreprise introuvable.');
+        }
+
+        /** @var User $user */
+        $user = $this->getUser();
+        $forcedEntreprise = $managedClientContext->getSelectedManagedEntreprise($user);
+        if ($forcedEntreprise instanceof Entreprise && $forcedEntreprise->getId() !== $entreprise->getId()) {
+            $this->addFlash('error', 'Cet accompagnement ne correspond pas à l’entreprise active.');
+
+            return $this->redirectToRoute('seo_dashboard');
         }
 
         $year = $request->query->getInt('year', (int) (new \DateTimeImmutable('now'))->format('Y'));
@@ -136,11 +157,22 @@ final class SeoAccompanimentController extends AbstractController
         EntrepriseRepository $entrepriseRepository,
         SeoAccompanimentRepository $accompanimentRepository,
         UserRepository $userRepository,
+        ManagedClientContext $managedClientContext,
     ): Response {
+        /** @var User $user */
+        $user = $this->getUser();
+        $forcedEntreprise = $managedClientContext->getSelectedManagedEntreprise($user);
+        $entrepriseChoices = $forcedEntreprise instanceof Entreprise
+            ? [$forcedEntreprise]
+            : $entrepriseRepository->findNonAgencyOrdered();
+
         $accompaniment = new SeoAccompaniment();
+        if ($forcedEntreprise instanceof Entreprise) {
+            $accompaniment->setEntreprise($forcedEntreprise);
+        }
         $form = $this->createForm(SeoAccompanimentForm::class, $accompaniment, [
             'with_entreprise' => true,
-            'entreprise_choices' => $entrepriseRepository->findNonAgencyOrdered(),
+            'entreprise_choices' => $entrepriseChoices,
             'staff_choices' => $userRepository->find17bStaffExcluding(),
         ]);
         $form->handleRequest($request);
@@ -188,7 +220,22 @@ final class SeoAccompanimentController extends AbstractController
         SeoAccompaniment $accompaniment,
         EntityManagerInterface $entityManager,
         UserRepository $userRepository,
+        ManagedClientContext $managedClientContext,
     ): Response {
+        /** @var User $user */
+        $user = $this->getUser();
+        $forcedEntreprise = $managedClientContext->getSelectedManagedEntreprise($user);
+        $accompanimentEntreprise = $accompaniment->getEntreprise();
+        if (
+            $forcedEntreprise instanceof Entreprise
+            && $accompanimentEntreprise instanceof Entreprise
+            && $forcedEntreprise->getId() !== $accompanimentEntreprise->getId()
+        ) {
+            $this->addFlash('error', 'Cet accompagnement ne correspond pas à l’entreprise active.');
+
+            return $this->redirectToRoute('seo_dashboard');
+        }
+
         $form = $this->createForm(SeoAccompanimentForm::class, $accompaniment, [
             'with_entreprise' => false,
             'staff_choices' => $userRepository->find17bStaffExcluding(),

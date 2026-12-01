@@ -19,6 +19,8 @@ class SeoInterventionRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param list<int>|null $entrepriseIds
+     *
      * @return list<SeoIntervention>
      */
     public function findFiltered(
@@ -26,6 +28,7 @@ class SeoInterventionRepository extends ServiceEntityRepository
         ?SeoInterventionType $type = null,
         ?string $status = null,
         int $limit = 0,
+        ?array $entrepriseIds = null,
     ): array {
         $qb = $this->createQueryBuilder('i')
             ->innerJoin('i.entreprise', 'e')
@@ -40,6 +43,13 @@ class SeoInterventionRepository extends ServiceEntityRepository
         if ($entreprise !== null) {
             $qb->andWhere('i.entreprise = :entreprise')
                 ->setParameter('entreprise', $entreprise);
+        } elseif ($entrepriseIds !== null) {
+            if ($entrepriseIds === []) {
+                $qb->andWhere('1 = 0');
+            } else {
+                $qb->andWhere('e.id IN (:entrepriseIds)')
+                    ->setParameter('entrepriseIds', $entrepriseIds);
+            }
         }
         if ($type !== null) {
             $qb->andWhere('i.type = :type')

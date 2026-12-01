@@ -2,12 +2,14 @@
 
 namespace App\Controller\Seo;
 
+use App\Entity\Entreprise;
 use App\Entity\SeoIntervention;
 use App\Entity\User;
 use App\Form\Seo\SeoInterventionForm;
 use App\Repository\EntrepriseRepository;
 use App\Repository\SeoInterventionRepository;
 use App\Repository\SeoInterventionTypeRepository;
+use App\Tenant\ManagedClientContext;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,24 +27,44 @@ final class SeoInterventionController extends AbstractController
         SeoInterventionRepository $interventionRepository,
         EntrepriseRepository $entrepriseRepository,
         SeoInterventionTypeRepository $typeRepository,
+        ManagedClientContext $managedClientContext,
     ): Response {
+        /** @var User $user */
+        $user = $this->getUser();
+        $forcedEntreprise = $managedClientContext->getSelectedManagedEntreprise($user);
+        $forcedEntrepriseIds = $managedClientContext->getForcedEntrepriseIds($user);
+
         $entrepriseId = $request->query->getInt('entreprise');
         $typeId = $request->query->getInt('type');
         $status = (string) $request->query->get('status', '');
 
-        $entreprise = $entrepriseId > 0 ? $entrepriseRepository->find($entrepriseId) : null;
+        $entreprise = $forcedEntreprise instanceof Entreprise
+            ? $forcedEntreprise
+            : ($entrepriseId > 0 ? $entrepriseRepository->find($entrepriseId) : null);
         $type = $typeId > 0 ? $typeRepository->find($typeId) : null;
         if ($status !== '' && !\in_array($status, SeoIntervention::statusValues(), true)) {
             $status = '';
         }
 
+        $entrepriseChoices = $forcedEntreprise instanceof Entreprise
+            ? [$forcedEntreprise]
+            : $entrepriseRepository->findNonAgencyOrdered();
+
         return $this->render('seo/intervention/index.html.twig', [
-            'interventions' => $interventionRepository->findFiltered($entreprise, $type, $status !== '' ? $status : null),
-            'entreprises' => $entrepriseRepository->findNonAgencyOrdered(),
+            'interventions' => $interventionRepository->findFiltered(
+                $entreprise,
+                $type,
+                $status !== '' ? $status : null,
+                0,
+                $forcedEntreprise instanceof Entreprise ? null : $forcedEntrepriseIds,
+            ),
+            'entreprises' => $entrepriseChoices,
             'types' => $typeRepository->findAllOrdered(),
             'filter_entreprise_id' => $entreprise?->getId(),
             'filter_type_id' => $type?->getId(),
             'filter_status' => $status,
+            'selected_entreprise' => $forcedEntreprise,
+            'entreprise_filter_locked' => $forcedEntreprise instanceof Entreprise,
         ]);
     }
 
@@ -52,11 +74,21 @@ final class SeoInterventionController extends AbstractController
         EntityManagerInterface $entityManager,
         EntrepriseRepository $entrepriseRepository,
         SeoInterventionTypeRepository $typeRepository,
+        ManagedClientContext $managedClientContext,
     ): Response {
+        /** @var User $user */
+        $user = $this->getUser();
+        $forcedEntreprise = $managedClientContext->getSelectedManagedEntreprise($user);
+        $entrepriseChoices = $forcedEntreprise instanceof Entreprise
+            ? [$forcedEntreprise]
+            : $entrepriseRepository->findNonAgencyOrdered();
+
         $intervention = new SeoIntervention();
         $intervention->setStatus(SeoIntervention::STATUS_PLANNED);
         $prefillEntrepriseId = $request->query->getInt('entreprise');
-        if ($prefillEntrepriseId > 0) {
+        if ($forcedEntreprise instanceof Entreprise) {
+            $intervention->setEntreprise($forcedEntreprise);
+        } elseif ($prefillEntrepriseId > 0) {
             $prefillEntreprise = $entrepriseRepository->find($prefillEntrepriseId);
             if ($prefillEntreprise !== null) {
                 $intervention->setEntreprise($prefillEntreprise);
@@ -65,14 +97,12 @@ final class SeoInterventionController extends AbstractController
 
         $types = $typeRepository->findAllOrdered();
         $form = $this->createForm(SeoInterventionForm::class, $intervention, [
-            'entreprise_choices' => $entrepriseRepository->findNonAgencyOrdered(),
+            'entreprise_choices' => $entrepriseChoices,
             'type_choices' => $types,
         ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var User $user */
-            $user = $this->getUser();
             $intervention->setCreatedBy($user);
             $this->normalizeDates($intervention);
             $entityManager->persist($intervention);
@@ -99,7 +129,22 @@ final class SeoInterventionController extends AbstractController
         EntityManagerInterface $entityManager,
         EntrepriseRepository $entrepriseRepository,
         SeoInterventionTypeRepository $typeRepository,
+        ManagedClientContext $managedClientContext,
     ): Response {
+        /** @var User $user */
+        $user = $this->getUser();
+        $forcedEntreprise = $managedClientContext->getSelectedManagedEntreprise($user);
+        $interventionEntreprise = $intervention->getEntreprise();
+        if (
+            $forcedEntreprise instanceof Entreprise
+            && $interventionEntreprise instanceof Entreprise
+            && $forcedEntreprise->getId() !== $interventionEntreprise->getId()
+        ) {
+            $this->addFlash('error', 'Cette intervention ne correspond pas à l’entreprise active.');
+
+            return $this->redirectToRoute('seo_dashboard');
+        }
+
         $isModal = $request->query->getBoolean('modal')
             || $request->request->getBoolean('modal')
             || $request->isXmlHttpRequest();
@@ -110,9 +155,12 @@ final class SeoInterventionController extends AbstractController
             $returnYear = (int) (new \DateTimeImmutable('now'))->format('Y');
         }
 
+        $entrepriseChoices = $forcedEntreprise instanceof Entreprise
+            ? [$forcedEntreprise]
+            : $entrepriseRepository->findNonAgencyOrdered();
         $types = $typeRepository->findAllOrdered();
         $form = $this->createForm(SeoInterventionForm::class, $intervention, [
-            'entreprise_choices' => $entrepriseRepository->findNonAgencyOrdered(),
+            'entreprise_choices' => $entrepriseChoices,
             'type_choices' => $types,
             'modal' => $isModal,
         ]);

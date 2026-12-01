@@ -30,15 +30,26 @@
             <div class="mt-4 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ message }}</div>
         {% endfor %}
 
+        {% include 'seo/_selected_entreprise_banner.html.twig' %}
+
         <form method="get" class="mt-6 grid gap-3 md:grid-cols-4">
             <div>
                 <label class="mb-1 block text-sm font-semibold text-slate-700" for="filter-entreprise">Entreprise</label>
-                <select id="filter-entreprise" name="entreprise" class="block w-full rounded bg-slate-100 px-3 py-2 text-sm text-slate-900 outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-primary">
-                    <option value="">Toutes</option>
-                    {% for entreprise in entreprises %}
-                        <option value="{{ entreprise.id }}" {{ filter_entreprise_id == entreprise.id ? 'selected' : '' }}>{{ entreprise.name }}</option>
-                    {% endfor %}
-                </select>
+                {% if entreprise_filter_locked|default(false) %}
+                    <input type="hidden" name="entreprise" value="{{ filter_entreprise_id }}">
+                    <select id="filter-entreprise" class="block w-full rounded bg-slate-100 px-3 py-2 text-sm text-slate-900 outline-none ring-1 ring-slate-200" disabled>
+                        {% for entreprise in entreprises %}
+                            <option value="{{ entreprise.id }}" selected>{{ entreprise.name }}</option>
+                        {% endfor %}
+                    </select>
+                {% else %}
+                    <select id="filter-entreprise" name="entreprise" class="block w-full rounded bg-slate-100 px-3 py-2 text-sm text-slate-900 outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-primary">
+                        <option value="">Toutes</option>
+                        {% for entreprise in entreprises %}
+                            <option value="{{ entreprise.id }}" {{ filter_entreprise_id == entreprise.id ? 'selected' : '' }}>{{ entreprise.name }}</option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
             </div>
             <div>
                 <label class="mb-1 block text-sm font-semibold text-slate-700" for="filter-type">Type</label>
