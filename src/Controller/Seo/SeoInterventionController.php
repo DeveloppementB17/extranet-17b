@@ -63,9 +63,10 @@ final class SeoInterventionController extends AbstractController
             }
         }
 
+        $types = $typeRepository->findAllOrdered();
         $form = $this->createForm(SeoInterventionForm::class, $intervention, [
             'entreprise_choices' => $entrepriseRepository->findNonAgencyOrdered(),
-            'type_choices' => $typeRepository->findAllOrdered(),
+            'type_choices' => $types,
         ]);
         $form->handleRequest($request);
 
@@ -87,6 +88,7 @@ final class SeoInterventionController extends AbstractController
             'form' => $form,
             'title' => 'Nouvelle intervention SEO',
             'intervention' => $intervention,
+            'types' => $types,
         ]);
     }
 
@@ -108,9 +110,10 @@ final class SeoInterventionController extends AbstractController
             $returnYear = (int) (new \DateTimeImmutable('now'))->format('Y');
         }
 
+        $types = $typeRepository->findAllOrdered();
         $form = $this->createForm(SeoInterventionForm::class, $intervention, [
             'entreprise_choices' => $entrepriseRepository->findNonAgencyOrdered(),
-            'type_choices' => $typeRepository->findAllOrdered(),
+            'type_choices' => $types,
             'modal' => $isModal,
         ]);
         $form->handleRequest($request);
@@ -136,6 +139,7 @@ final class SeoInterventionController extends AbstractController
                 'intervention' => $intervention,
                 'return_accompaniment_id' => $returnAccompanimentId,
                 'return_year' => $returnYear,
+                'types' => $types,
             ], new Response(
                 status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK,
             ));
@@ -145,6 +149,7 @@ final class SeoInterventionController extends AbstractController
             'form' => $form,
             'title' => 'Modifier l’intervention SEO',
             'intervention' => $intervention,
+            'types' => $types,
         ]);
     }
 

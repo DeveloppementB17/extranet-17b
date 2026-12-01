@@ -18,8 +18,9 @@
         <a class="block w-fit font-semibold text-brand underline underline-offset-2" href="{{ path('seo_type_index') }}">← Retour aux types</a>
     </p>
 
-    <div class="panel border-2 border-black mx-auto max-w-lg px-8 py-8">
+    <div class="panel border-2 border-black mx-auto max-w-3xl px-8 py-8">
         <h1 class="text-3xl font-extrabold text-brand">{{ title }}</h1>
+        <p class="mt-2 text-sm text-slate-600">Renseigne un guide détaillé pour ce sujet : étapes, outils et méthodes de contrôle.</p>
 
         {% for message in app.flashes('error') %}
             <div class="mt-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ message }}</div>
@@ -31,7 +32,7 @@
                 {{ form_label(form.name, null, { label_attr: { class: 'absolute text-lg font-semibold text-brand duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:bg-black peer-focus:text-white peer-focus:px-2 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6' } }) }}
                 {{ form_errors(form.name) }}
             </div>
-            <div class="relative z-0 w-full group">
+            <div class="relative z-0 w-full group max-w-xs">
                 {{ form_widget(form.position, { attr: { class: 'block pt-2.5 pb-1 px-0 w-full text-lg text-heading bg-transparent border-0 border-slate-600 border-b border-default-medium appearance-none focus:outline-none focus:ring-0 peer', placeholder: ' ' } }) }}
                 {{ form_label(form.position, null, { label_attr: { class: 'absolute text-lg font-semibold text-brand duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:bg-black peer-focus:text-white peer-focus:px-2 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6' } }) }}
                 {{ form_errors(form.position) }}
@@ -41,6 +42,12 @@
                 {{ form_widget(form.developerReferent) }}
                 {{ form_help(form.developerReferent) }}
                 {{ form_errors(form.developerReferent) }}
+            </div>
+            <div>
+                {{ form_label(form.description, null, { label_attr: { class: 'block text-lg font-semibold text-brand mb-2' } }) }}
+                <p class="mb-2 text-sm text-slate-600">{{ form.description.vars.help }}</p>
+                {{ form_widget(form.description) }}
+                {{ form_errors(form.description) }}
             </div>
             <div class="flex flex-wrap gap-3">
                 <button type="submit" class="ml-auto inline-flex items-center gap-2 bg-brand-primary px-6 py-2 text-sm font-bold text-white hover:bg-brand-primary-hover button">{{ icons.icon('check') }}Enregistrer</button>

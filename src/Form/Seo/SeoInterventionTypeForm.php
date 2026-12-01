@@ -7,6 +7,7 @@ use App\Entity\User;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -43,6 +44,18 @@ final class SeoInterventionTypeForm extends AbstractType
                 'required' => false,
                 'placeholder' => '— Non défini —',
                 'attr' => ['class' => $fieldClass],
+            ])
+            ->add('description', TextareaType::class, [
+                'label' => 'Guide détaillé',
+                'help' => 'Explique quoi faire, quels outils utiliser et comment vérifier le résultat.',
+                'required' => false,
+                'attr' => [
+                    'class' => $fieldClass,
+                    'rows' => 16,
+                    'data-controller' => 'wysiwyg',
+                    'data-wysiwyg-mode-value' => 'full',
+                    'data-wysiwyg-height-value' => '480',
+                ],
             ]);
     }
 

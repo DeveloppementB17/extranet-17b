@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\SeoInterventionTypeRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SeoInterventionTypeRepository::class)]
@@ -27,6 +28,10 @@ class SeoInterventionType
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $developerReferent = null;
+
+    /** Guide détaillé : quoi faire, outils, méthode de contrôle. */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $description = null;
 
     /**
      * @var Collection<int, SeoIntervention>
@@ -78,6 +83,24 @@ class SeoInterventionType
         $this->developerReferent = $developerReferent;
 
         return $this;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(?string $description): self
+    {
+        $description = $description !== null ? trim($description) : null;
+        $this->description = $description === '' ? null : $description;
+
+        return $this;
+    }
+
+    public function hasDescription(): bool
+    {
+        return $this->description !== null && $this->description !== '';
     }
 
     /**

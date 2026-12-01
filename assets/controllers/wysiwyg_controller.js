@@ -26,6 +26,7 @@ const loadTinyMce = () => {
 export default class extends Controller {
     static values = {
         height: { type: Number, default: 280 },
+        mode: { type: String, default: 'simple' },
     };
 
     connect() {
@@ -34,19 +35,40 @@ export default class extends Controller {
             this.element.id = this.editorId;
         }
 
+        const isFull = this.modeValue === 'full';
+        const config = isFull
+            ? {
+                  menubar: 'edit insert format table tools',
+                  statusbar: true,
+                  height: this.heightValue || 480,
+                  plugins:
+                      'lists link autolink table code codesample image media charmap preview searchreplace visualblocks wordcount fullscreen accordion',
+                  toolbar:
+                      'undo redo | blocks fontsize | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image media table codesample accordion | removeformat | code preview fullscreen',
+                  toolbar_mode: 'sliding',
+                  block_formats: 'Paragraphe=p; Titre 2=h2; Titre 3=h3; Titre 4=h4; Citation=blockquote; Preformaté=pre',
+                  image_title: true,
+                  automatic_uploads: false,
+                  file_picker_types: 'image',
+              }
+            : {
+                  menubar: false,
+                  statusbar: false,
+                  height: this.heightValue,
+                  plugins: 'lists link autolink',
+                  toolbar: 'bold italic underline | bullist numlist | link | removeformat',
+              };
+
         loadTinyMce()
             .then((tinymce) => {
                 tinymce.remove(`#${this.editorId}`);
                 tinymce.init({
                     selector: `#${this.editorId}`,
                     license_key: 'gpl',
-                    menubar: false,
                     branding: false,
-                    statusbar: false,
-                    height: this.heightValue,
-                    plugins: 'lists link autolink',
-                    toolbar: 'bold italic underline | bullist numlist | link | removeformat',
-                    content_style: 'body { font-family: Inter, Proxima Nova, sans-serif; font-size: 15px; }',
+                    promotion: false,
+                    content_style: 'body { font-family: Inter, Proxima Nova, sans-serif; font-size: 15px; line-height: 1.5; }',
+                    ...config,
                     setup: (editor) => {
                         this.editor = editor;
                         editor.on('change keyup', () => editor.save());

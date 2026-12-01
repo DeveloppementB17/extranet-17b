@@ -36,6 +36,7 @@
                         <th class="px-4 py-3 font-semibold text-black">Ordre</th>
                         <th class="px-4 py-3 font-semibold text-black">Sujet</th>
                         <th class="px-4 py-3 font-semibold text-black">Référent développeur</th>
+                        <th class="px-4 py-3 font-semibold text-black">Guide</th>
                         <th class="px-4 py-3 font-semibold text-black text-right">Actions</th>
                     </tr>
                 </thead>
@@ -45,6 +46,13 @@
                             <td class="px-4 py-3 text-slate-600">{{ type.position }}</td>
                             <td class="px-4 py-3 text-slate-900">{{ type.name }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ type.developerReferent ? type.developerReferent.displayName : '—' }}</td>
+                            <td class="px-4 py-3">
+                                {% if type.hasDescription %}
+                                    <span class="inline-flex bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800 ring-1 ring-green-200">Renseigné</span>
+                                {% else %}
+                                    <span class="inline-flex bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">À rédiger</span>
+                                {% endif %}
+                            </td>
                             <td class="px-4 py-3 text-right">
                                 <div class="inline-flex items-center gap-2">
                                     <a href="{{ path('seo_type_edit', { id: type.id }) }}" title="Modifier" class="text-brand hover:text-brand-primary-hover">
@@ -61,7 +69,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="4" class="px-4 py-6 text-slate-600">Aucun type pour le moment.</td>
+                            <td colspan="5" class="px-4 py-6 text-slate-600">Aucun type pour le moment.</td>
                         </tr>
                     {% endfor %}
                 </tbody>
