@@ -106,3 +106,89 @@
   border-radius: 0;
   text-shadow: none;
 }
+
+/* Contenu HTML des guides SEO (Tailwind Preflight retire titres/listes) */
+.seo-rich-content {
+  color: #334155;
+  font-size: 0.925rem;
+  line-height: 1.55;
+}
+.seo-rich-content > *:first-child {
+  margin-top: 0;
+}
+.seo-rich-content > *:last-child {
+  margin-bottom: 0;
+}
+.seo-rich-content h2,
+.seo-rich-content h3,
+.seo-rich-content h4 {
+  color: #0f172a;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 1.25em 0 0.5em;
+}
+.seo-rich-content h2 {
+  font-size: 1.15rem;
+}
+.seo-rich-content h3 {
+  font-size: 1.05rem;
+}
+.seo-rich-content h4 {
+  font-size: 1rem;
+}
+.seo-rich-content p {
+  margin: 0.65em 0;
+}
+.seo-rich-content ul,
+.seo-rich-content ol {
+  margin: 0.65em 0;
+  padding-left: 1.35rem;
+}
+.seo-rich-content ul {
+  list-style: disc;
+}
+.seo-rich-content ol {
+  list-style: decimal;
+}
+.seo-rich-content li {
+  margin: 0.25em 0;
+  padding-left: 0.15rem;
+}
+.seo-rich-content a {
+  color: #0b5fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+.seo-rich-content strong,
+.seo-rich-content b {
+  color: #0f172a;
+  font-weight: 700;
+}
+.seo-rich-content code {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+}
+.seo-rich-content pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  margin: 0.85em 0;
+  overflow-x: auto;
+  padding: 0.85rem 1rem;
+}
+.seo-rich-content pre code {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0;
+}
+.seo-rich-content blockquote {
+  border-left: 3px solid #cbd5e1;
+  color: #475569;
+  margin: 0.85em 0;
+  padding-left: 0.85rem;
+}
