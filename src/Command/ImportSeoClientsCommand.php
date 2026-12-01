@@ -84,6 +84,7 @@ final class ImportSeoClientsCommand extends Command
 
             $dossier = trim((string) ($row[2] ?? ''));
             $yearlyHours = $this->parseHours((string) ($row[13] ?? ''));
+            [$renewalMonth, $renewalYear] = $this->parseRenewalMonthYear((string) ($row[20] ?? ''));
             $enabled = !$this->looksStopped($clientName);
 
             $entreprise = $this->entrepriseRepository->findOneByName($clientName);
@@ -113,6 +114,8 @@ final class ImportSeoClientsCommand extends Command
                 ->setEnabled($enabled)
                 ->setDossierNumber($dossier !== '' ? $dossier : null)
                 ->setYearlyHours($yearlyHours)
+                ->setRenewalMonth($renewalMonth)
+                ->setRenewalYear($renewalYear)
                 ->touch();
 
             if (!$dryRun) {
@@ -128,19 +131,21 @@ final class ImportSeoClientsCommand extends Command
             if ($isNew) {
                 ++$createdAccompaniments;
                 $io->writeln(sprintf(
-                    '  + Accompagnement « %s » (%s, %dh%s)',
+                    '  + Accompagnement « %s » (%s, %dh%s%s)',
                     $clientName,
                     $dossier !== '' ? $dossier : 'sans dossier',
                     $yearlyHours,
+                    $this->formatRenewalSuffix($renewalMonth, $renewalYear),
                     $enabled ? '' : ', inactif',
                 ));
             } else {
                 ++$updatedAccompaniments;
                 $io->writeln(sprintf(
-                    '  ~ Accompagnement « %s » mis à jour (%s, %dh)',
+                    '  ~ Accompagnement « %s » mis à jour (%s, %dh%s)',
                     $clientName,
                     $dossier !== '' ? $dossier : 'sans dossier',
                     $yearlyHours,
+                    $this->formatRenewalSuffix($renewalMonth, $renewalYear),
                 ));
             }
         }
@@ -177,5 +182,46 @@ final class ImportSeoClientsCommand extends Command
         }
 
         return max(0, (int) round((float) $normalized));
+    }
+
+    /**
+     * Parse « Date RDV -1 » (ex. 04/26, 09/2025, 10/25:00).
+     *
+     * @return array{0: ?int, 1: ?int}
+     */
+    private function parseRenewalMonthYear(string $raw): array
+    {
+        $value = trim(str_replace(["\u{00A0}"], [' '], $raw));
+        $value = preg_replace('/:\d{2}(?::\d{2})?$/', '', $value) ?? $value;
+        $value = trim($value);
+
+        if ($value === '' || $value === '-' || $value === '?' || $value === '??') {
+            return [null, null];
+        }
+
+        if (!preg_match('#^(\d{1,2})\s*[/\-.]\s*(\d{2,4})$#', $value, $matches)) {
+            return [null, null];
+        }
+
+        $month = (int) $matches[1];
+        $year = (int) $matches[2];
+        if ($year < 100) {
+            $year += 2000;
+        }
+
+        if ($month < 1 || $month > 12 || $year < 2000 || $year > 2100) {
+            return [null, null];
+        }
+
+        return [$month, $year];
+    }
+
+    private function formatRenewalSuffix(?int $month, ?int $year): string
+    {
+        if ($month === null || $year === null) {
+            return '';
+        }
+
+        return sprintf(', renouv. %02d/%d', $month, $year);
     }
 }

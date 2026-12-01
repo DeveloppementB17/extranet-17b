@@ -8,6 +8,7 @@ use App\Entity\User;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -15,6 +16,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\PositiveOrZero;
+use Symfony\Component\Validator\Constraints\Range;
 
 final class SeoAccompanimentForm extends AbstractType
 {
@@ -47,6 +49,33 @@ final class SeoAccompanimentForm extends AbstractType
                 'required' => false,
                 'constraints' => [new Length(max: 120)],
                 'attr' => ['class' => $fieldClass, 'placeholder' => 'ex. 23/0497'],
+            ])
+            ->add('renewalMonth', ChoiceType::class, [
+                'label' => 'Mois de renouvellement',
+                'required' => false,
+                'placeholder' => '— Mois —',
+                'choices' => [
+                    'Janvier' => 1,
+                    'Février' => 2,
+                    'Mars' => 3,
+                    'Avril' => 4,
+                    'Mai' => 5,
+                    'Juin' => 6,
+                    'Juillet' => 7,
+                    'Août' => 8,
+                    'Septembre' => 9,
+                    'Octobre' => 10,
+                    'Novembre' => 11,
+                    'Décembre' => 12,
+                ],
+                'constraints' => [new Range(min: 1, max: 12)],
+                'attr' => ['class' => $fieldClass],
+            ])
+            ->add('renewalYear', IntegerType::class, [
+                'label' => 'Année de renouvellement',
+                'required' => false,
+                'constraints' => [new Range(min: 2000, max: 2100)],
+                'attr' => ['class' => $fieldClass, 'min' => 2000, 'max' => 2100, 'placeholder' => 'ex. 2026'],
             ])
             ->add('yearlyHours', IntegerType::class, [
                 'label' => 'Enveloppe annuelle (heures)',

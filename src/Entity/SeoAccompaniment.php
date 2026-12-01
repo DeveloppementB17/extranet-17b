@@ -25,6 +25,14 @@ class SeoAccompaniment implements EntrepriseOwnedInterface
     #[ORM\Column(length: 120, nullable: true)]
     private ?string $dossierNumber = null;
 
+    /** Mois de renouvellement (1–12), issu de « Date RDV -1 ». */
+    #[ORM\Column(nullable: true)]
+    private ?int $renewalMonth = null;
+
+    /** Année de renouvellement, issue de « Date RDV -1 ». */
+    #[ORM\Column(nullable: true)]
+    private ?int $renewalYear = null;
+
     /** Enveloppe indicative en heures par année civile (dépassement autorisé). */
     #[ORM\Column(options: ['default' => 0])]
     private int $yearlyHours = 0;
@@ -83,6 +91,66 @@ class SeoAccompaniment implements EntrepriseOwnedInterface
         $this->dossierNumber = $dossierNumber;
 
         return $this;
+    }
+
+    public function getRenewalMonth(): ?int
+    {
+        return $this->renewalMonth;
+    }
+
+    public function setRenewalMonth(?int $renewalMonth): self
+    {
+        if ($renewalMonth === null || $renewalMonth < 1 || $renewalMonth > 12) {
+            $this->renewalMonth = null;
+
+            return $this;
+        }
+
+        $this->renewalMonth = $renewalMonth;
+
+        return $this;
+    }
+
+    public function getRenewalYear(): ?int
+    {
+        return $this->renewalYear;
+    }
+
+    public function setRenewalYear(?int $renewalYear): self
+    {
+        if ($renewalYear === null || $renewalYear < 2000 || $renewalYear > 2100) {
+            $this->renewalYear = null;
+
+            return $this;
+        }
+
+        $this->renewalYear = $renewalYear;
+
+        return $this;
+    }
+
+    public function getRenewalLabel(): ?string
+    {
+        if ($this->renewalMonth === null || $this->renewalYear === null) {
+            return null;
+        }
+
+        $months = [
+            1 => 'janvier',
+            2 => 'février',
+            3 => 'mars',
+            4 => 'avril',
+            5 => 'mai',
+            6 => 'juin',
+            7 => 'juillet',
+            8 => 'août',
+            9 => 'septembre',
+            10 => 'octobre',
+            11 => 'novembre',
+            12 => 'décembre',
+        ];
+
+        return sprintf('%s %d', $months[$this->renewalMonth], $this->renewalYear);
     }
 
     public function getYearlyHours(): int

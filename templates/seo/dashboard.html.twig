@@ -43,6 +43,7 @@
                     <tr>
                         <th class="px-4 py-3 font-semibold text-black">Entreprise</th>
                         <th class="px-4 py-3 font-semibold text-black">N° dossier</th>
+                        <th class="px-4 py-3 font-semibold text-black">Renouvellement</th>
                         <th class="px-4 py-3 font-semibold text-black">Chef de projet</th>
                         <th class="px-4 py-3 font-semibold text-black">Réf. site</th>
                         <th class="px-4 py-3 font-semibold text-black">Consommation {{ year_label }}</th>
@@ -60,6 +61,7 @@
                                 {% endif %}
                             </td>
                             <td class="px-4 py-3 text-slate-700">{{ a.dossierNumber ?: '—' }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ a.renewalLabel ?: '—' }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ a.projectManager ? a.projectManager.displayName : '—' }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ a.developerReferent ? a.developerReferent.displayName : '—' }}</td>
                             <td class="px-4 py-3 {{ row.over_budget ? 'text-amber-800 font-medium' : 'text-slate-700' }}">
@@ -78,7 +80,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="6" class="px-4 py-6 text-slate-600">
+                            <td colspan="7" class="px-4 py-6 text-slate-600">
                                 Aucun accompagnement SEO actif.
                                 <a href="{{ path('seo_accompaniment_new') }}" class="font-semibold text-brand underline underline-offset-2">Activer un client</a>
                             </td>

@@ -37,6 +37,7 @@
                     <tr>
                         <th class="px-4 py-3 font-semibold text-black">Entreprise</th>
                         <th class="px-4 py-3 font-semibold text-black">N° dossier</th>
+                        <th class="px-4 py-3 font-semibold text-black">Renouvellement</th>
                         <th class="px-4 py-3 font-semibold text-black">Chef de projet</th>
                         <th class="px-4 py-3 font-semibold text-black">Réf. site</th>
                         <th class="px-4 py-3 font-semibold text-black">Statut</th>
@@ -54,6 +55,7 @@
                                 {% endif %}
                             </td>
                             <td class="px-4 py-3 text-slate-700">{{ accompaniment.dossierNumber ?: '—' }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ accompaniment.renewalLabel ?: '—' }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ accompaniment.projectManager ? accompaniment.projectManager.displayName : '—' }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ accompaniment.developerReferent ? accompaniment.developerReferent.displayName : '—' }}</td>
                             <td class="px-4 py-3">
@@ -72,7 +74,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="7" class="px-4 py-6 text-slate-600">Aucun accompagnement configuré.</td>
+                            <td colspan="8" class="px-4 py-6 text-slate-600">Aucun accompagnement configuré.</td>
                         </tr>
                     {% endfor %}
                 </tbody>
