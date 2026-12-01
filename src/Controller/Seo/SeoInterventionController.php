@@ -98,9 +98,20 @@ final class SeoInterventionController extends AbstractController
         EntrepriseRepository $entrepriseRepository,
         SeoInterventionTypeRepository $typeRepository,
     ): Response {
+        $isModal = $request->query->getBoolean('modal')
+            || $request->request->getBoolean('modal')
+            || $request->isXmlHttpRequest();
+        $returnAccompanimentId = $request->query->getInt('return_accompaniment')
+            ?: $request->request->getInt('return_accompaniment');
+        $returnYear = $request->query->getInt('year') ?: $request->request->getInt('year');
+        if ($returnYear < 2000 || $returnYear > 2100) {
+            $returnYear = (int) (new \DateTimeImmutable('now'))->format('Y');
+        }
+
         $form = $this->createForm(SeoInterventionForm::class, $intervention, [
             'entreprise_choices' => $entrepriseRepository->findNonAgencyOrdered(),
             'type_choices' => $typeRepository->findAllOrdered(),
+            'modal' => $isModal,
         ]);
         $form->handleRequest($request);
 
@@ -109,7 +120,25 @@ final class SeoInterventionController extends AbstractController
             $entityManager->flush();
             $this->addFlash('success', 'Intervention SEO mise à jour.');
 
+            if ($returnAccompanimentId > 0) {
+                return $this->redirectToRoute('seo_accompaniment_show', [
+                    'id' => $returnAccompanimentId,
+                    'year' => $returnYear,
+                ]);
+            }
+
             return $this->redirectToRoute('seo_intervention_index');
+        }
+
+        if ($isModal) {
+            return $this->render('seo/intervention/_modal_form.html.twig', [
+                'form' => $form,
+                'intervention' => $intervention,
+                'return_accompaniment_id' => $returnAccompanimentId,
+                'return_year' => $returnYear,
+            ], new Response(
+                status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK,
+            ));
         }
 
         return $this->render('seo/intervention/form.html.twig', [

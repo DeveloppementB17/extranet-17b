@@ -61,12 +61,12 @@ final class SeoInterventionForm extends AbstractType
             ->add('description', TextareaType::class, [
                 'label' => 'Description',
                 'required' => false,
-                'attr' => [
+                'attr' => array_filter([
                     'class' => $fieldClass,
-                    'rows' => 8,
-                    'data-controller' => 'wysiwyg',
-                    'data-wysiwyg-height-value' => '280',
-                ],
+                    'rows' => $options['modal'] ? 5 : 8,
+                    'data-controller' => $options['modal'] ? null : 'wysiwyg',
+                    'data-wysiwyg-height-value' => $options['modal'] ? null : '280',
+                ], static fn ($value) => $value !== null),
             ])
             ->add('durationMinutes', IntegerType::class, [
                 'label' => 'Durée (minutes)',
@@ -96,8 +96,10 @@ final class SeoInterventionForm extends AbstractType
             'data_class' => SeoIntervention::class,
             'entreprise_choices' => [],
             'type_choices' => [],
+            'modal' => false,
         ]);
         $resolver->setAllowedTypes('entreprise_choices', 'array');
         $resolver->setAllowedTypes('type_choices', 'array');
+        $resolver->setAllowedTypes('modal', 'bool');
     }
 }
