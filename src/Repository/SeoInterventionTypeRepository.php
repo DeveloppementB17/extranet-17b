@@ -24,8 +24,7 @@ class SeoInterventionTypeRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('t')
             ->leftJoin('t.developerReferent', 'dr')
             ->addSelect('dr')
-            ->orderBy('t.position', 'ASC')
-            ->addOrderBy('t.name', 'ASC')
+            ->orderBy('t.name', 'ASC')
             ->getQuery()
             ->getResult();
     }

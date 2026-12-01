@@ -6,14 +6,12 @@ use App\Entity\SeoInterventionType;
 use App\Entity\User;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
-use Symfony\Component\Validator\Constraints\PositiveOrZero;
 
 final class SeoInterventionTypeForm extends AbstractType
 {
@@ -28,11 +26,6 @@ final class SeoInterventionTypeForm extends AbstractType
                     new NotBlank(message: 'Le nom est requis.'),
                     new Length(max: 120),
                 ],
-                'attr' => ['class' => $fieldClass],
-            ])
-            ->add('position', IntegerType::class, [
-                'label' => 'Ordre d’affichage',
-                'constraints' => [new PositiveOrZero()],
                 'attr' => ['class' => $fieldClass],
             ])
             ->add('developerReferent', EntityType::class, [

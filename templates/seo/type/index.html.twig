@@ -33,7 +33,6 @@
             <table class="w-full text-left text-sm">
                 <thead class="bg-brand-card text-slate-600 h-[66px]">
                     <tr>
-                        <th class="px-4 py-3 font-semibold text-black">Ordre</th>
                         <th class="px-4 py-3 font-semibold text-black">Sujet</th>
                         <th class="px-4 py-3 font-semibold text-black">Référent développeur</th>
                         <th class="px-4 py-3 font-semibold text-black">Guide</th>
@@ -43,7 +42,6 @@
                 <tbody class="divide-y divide-slate-200 bg-white">
                     {% for type in types %}
                         <tr class="hover:bg-neutral-50">
-                            <td class="px-4 py-3 text-slate-600">{{ type.position }}</td>
                             <td class="px-4 py-3 text-slate-900">{{ type.name }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ type.developerReferent ? type.developerReferent.displayName : '—' }}</td>
                             <td class="px-4 py-3">
@@ -69,7 +67,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="5" class="px-4 py-6 text-slate-600">Aucun type pour le moment.</td>
+                            <td colspan="4" class="px-4 py-6 text-slate-600">Aucun type pour le moment.</td>
                         </tr>
                     {% endfor %}
                 </tbody>

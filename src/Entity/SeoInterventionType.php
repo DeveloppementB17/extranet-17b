@@ -21,9 +21,6 @@ class SeoInterventionType
     #[ORM\Column(length: 120)]
     private string $name = '';
 
-    #[ORM\Column(options: ['default' => 0])]
-    private int $position = 0;
-
     /** Développeur référent du sujet (ex. robots.txt, sitemap…). */
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
@@ -57,18 +54,6 @@ class SeoInterventionType
     public function setName(string $name): self
     {
         $this->name = trim($name);
-
-        return $this;
-    }
-
-    public function getPosition(): int
-    {
-        return $this->position;
-    }
-
-    public function setPosition(int $position): self
-    {
-        $this->position = $position;
 
         return $this;
     }
