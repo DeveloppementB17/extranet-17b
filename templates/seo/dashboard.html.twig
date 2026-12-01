@@ -15,13 +15,13 @@
             <div>
                 <h1 class="text-5xl font-extrabold text-brand">Suivi SEO</h1>
                 <p class="mt-2 max-w-2xl text-m text-slate-600">
-                    Vue globale des accompagnements SEO actifs et des interventions ({{ year_label }}). L’enveloppe annuelle est indicative : le dépassement est autorisé.
+                    Répartition des clients (référent site), sujets d’optis (référent sujet), puis planification des interventions avec les CDP.
                 </p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <a class="inline-flex items-center gap-2 bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover" href="{{ path('seo_intervention_new') }}">{{ icons.icon('plus') }}Intervention</a>
                 <a class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50" href="{{ path('seo_accompaniment_index') }}">Accompagnements</a>
-                <a class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50" href="{{ path('seo_type_index') }}">Types</a>
+                <a class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50" href="{{ path('seo_type_index') }}">Sujets</a>
             </div>
         </div>
 
@@ -32,7 +32,8 @@
             <div class="mt-4 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ message }}</div>
         {% endfor %}
 
-        <h2 class="mt-10 text-2xl font-extrabold text-brand">Accompagnements actifs</h2>
+        <h2 class="mt-10 text-2xl font-extrabold text-brand">Clients / sites</h2>
+        <p class="mt-1 text-sm text-slate-600">Chaque site a un référent développeur ; les sites prioritaires sont identifiés avec les CDP.</p>
         <div class="mt-4 overflow-hidden ring-1 ring-slate-200">
             <table class="w-full text-left text-sm">
                 <thead class="bg-brand-card text-slate-600 h-[66px]">
@@ -40,6 +41,7 @@
                         <th class="px-4 py-3 font-semibold text-black">Entreprise</th>
                         <th class="px-4 py-3 font-semibold text-black">N° dossier</th>
                         <th class="px-4 py-3 font-semibold text-black">Chef de projet</th>
+                        <th class="px-4 py-3 font-semibold text-black">Réf. site</th>
                         <th class="px-4 py-3 font-semibold text-black">Consommation {{ year_label }}</th>
                         <th class="px-4 py-3 font-semibold text-black text-right">Actions</th>
                     </tr>
@@ -50,9 +52,13 @@
                         <tr class="hover:bg-neutral-50">
                             <td class="px-4 py-3 font-medium text-slate-900">
                                 <a href="{{ path('seo_accompaniment_show', { id: a.id }) }}" class="text-brand hover:underline">{{ a.entreprise.name }}</a>
+                                {% if a.priority %}
+                                    <span class="ml-2 inline-flex bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">Prioritaire</span>
+                                {% endif %}
                             </td>
                             <td class="px-4 py-3 text-slate-700">{{ a.dossierNumber ?: '—' }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ a.projectManager ? a.projectManager.displayName : '—' }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ a.developerReferent ? a.developerReferent.displayName : '—' }}</td>
                             <td class="px-4 py-3 {{ row.over_budget ? 'text-amber-800 font-medium' : 'text-slate-700' }}">
                                 {{ row.used_year_minutes|duration_hours_minutes }}
                                 <span class="text-slate-400">/</span>
@@ -69,10 +75,44 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="5" class="px-4 py-6 text-slate-600">
+                            <td colspan="6" class="px-4 py-6 text-slate-600">
                                 Aucun accompagnement SEO actif.
                                 <a href="{{ path('seo_accompaniment_new') }}" class="font-semibold text-brand underline underline-offset-2">Activer un client</a>
                             </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-10 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-2xl font-extrabold text-brand">Sujets d’optis</h2>
+                <p class="mt-1 text-sm text-slate-600">Chaque sujet a un référent développeur.</p>
+            </div>
+            <a href="{{ path('seo_type_index') }}" class="text-sm font-semibold text-brand underline underline-offset-2">Gérer les sujets</a>
+        </div>
+        <div class="mt-4 overflow-hidden ring-1 ring-slate-200">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-brand-card text-slate-600 h-[66px]">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold text-black">Sujet</th>
+                        <th class="px-4 py-3 font-semibold text-black">Référent développeur</th>
+                        <th class="px-4 py-3 font-semibold text-black text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                    {% for type in subject_types %}
+                        <tr class="hover:bg-neutral-50">
+                            <td class="px-4 py-3 font-medium text-slate-900">{{ type.name }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ type.developerReferent ? type.developerReferent.displayName : '—' }}</td>
+                            <td class="px-4 py-3 text-right">
+                                <a href="{{ path('seo_type_edit', { id: type.id }) }}" class="text-brand hover:underline">Assigner</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="px-4 py-6 text-slate-600">Aucun sujet configuré.</td>
                         </tr>
                     {% endfor %}
                 </tbody>

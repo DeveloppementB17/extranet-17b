@@ -3,6 +3,8 @@
 namespace App\Form\Seo;
 
 use App\Entity\SeoInterventionType;
+use App\Entity\User;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -31,6 +33,16 @@ final class SeoInterventionTypeForm extends AbstractType
                 'label' => 'Ordre d’affichage',
                 'constraints' => [new PositiveOrZero()],
                 'attr' => ['class' => $fieldClass],
+            ])
+            ->add('developerReferent', EntityType::class, [
+                'class' => User::class,
+                'choices' => $options['staff_choices'],
+                'choice_label' => static fn (User $user): string => $user->getDisplayName(),
+                'label' => 'Référent développeur (sujet)',
+                'help' => 'Dev responsable de ce type d’opti (robots.txt, sitemap…).',
+                'required' => false,
+                'placeholder' => '— Non défini —',
+                'attr' => ['class' => $fieldClass],
             ]);
     }
 
@@ -38,6 +50,8 @@ final class SeoInterventionTypeForm extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => SeoInterventionType::class,
+            'staff_choices' => [],
         ]);
+        $resolver->setAllowedTypes('staff_choices', 'array');
     }
 }

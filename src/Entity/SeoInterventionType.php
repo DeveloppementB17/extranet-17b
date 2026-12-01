@@ -23,6 +23,11 @@ class SeoInterventionType
     #[ORM\Column(options: ['default' => 0])]
     private int $position = 0;
 
+    /** Développeur référent du sujet (ex. robots.txt, sitemap…). */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $developerReferent = null;
+
     /**
      * @var Collection<int, SeoIntervention>
      */
@@ -59,6 +64,18 @@ class SeoInterventionType
     public function setPosition(int $position): self
     {
         $this->position = $position;
+
+        return $this;
+    }
+
+    public function getDeveloperReferent(): ?User
+    {
+        return $this->developerReferent;
+    }
+
+    public function setDeveloperReferent(?User $developerReferent): self
+    {
+        $this->developerReferent = $developerReferent;
 
         return $this;
     }

@@ -59,6 +59,7 @@ final class SeoAccompanimentForm extends AbstractType
                 'choices' => $options['staff_choices'],
                 'choice_label' => static fn (User $user): string => $user->getDisplayName(),
                 'label' => 'Chef de projet',
+                'help' => 'À solliciter pour confirmer des infos ou prioriser le site.',
                 'required' => false,
                 'placeholder' => '— Non défini —',
                 'attr' => ['class' => $fieldClass],
@@ -67,10 +68,15 @@ final class SeoAccompanimentForm extends AbstractType
                 'class' => User::class,
                 'choices' => $options['staff_choices'],
                 'choice_label' => static fn (User $user): string => $user->getDisplayName(),
-                'label' => 'Référent développeur',
+                'label' => 'Référent développeur (site)',
+                'help' => 'Dev responsable de ce client / site.',
                 'required' => false,
                 'placeholder' => '— Non défini —',
                 'attr' => ['class' => $fieldClass],
+            ])
+            ->add('priority', CheckboxType::class, [
+                'label' => 'Site prioritaire (signalé avec CDP)',
+                'required' => false,
             ]);
     }
 

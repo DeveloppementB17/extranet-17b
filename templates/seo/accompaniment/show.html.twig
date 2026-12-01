@@ -31,6 +31,9 @@
                     {% else %}
                         <span class="inline-flex bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">Inactif</span>
                     {% endif %}
+                    {% if accompaniment.priority %}
+                        <span class="inline-flex bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">Prioritaire</span>
+                    {% endif %}
                 </div>
                 <dl class="mt-4 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
                     <div>
@@ -38,7 +41,7 @@
                         <dd class="font-medium text-slate-900">{{ accompaniment.projectManager ? accompaniment.projectManager.displayName : '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs uppercase tracking-wide text-slate-500">Référent développeur</dt>
+                        <dt class="text-xs uppercase tracking-wide text-slate-500">Référent développeur (site)</dt>
                         <dd class="font-medium text-slate-900">{{ accompaniment.developerReferent ? accompaniment.developerReferent.displayName : '—' }}</dd>
                     </div>
                 </dl>

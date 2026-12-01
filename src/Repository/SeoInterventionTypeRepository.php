@@ -22,6 +22,8 @@ class SeoInterventionTypeRepository extends ServiceEntityRepository
     public function findAllOrdered(): array
     {
         return $this->createQueryBuilder('t')
+            ->leftJoin('t.developerReferent', 'dr')
+            ->addSelect('dr')
             ->orderBy('t.position', 'ASC')
             ->addOrderBy('t.name', 'ASC')
             ->getQuery()

@@ -40,7 +40,8 @@ class SeoAccompanimentRepository extends ServiceEntityRepository
             ->addSelect('dr')
             ->andWhere('a.enabled = true')
             ->andWhere('e.agency = false')
-            ->orderBy('e.name', 'ASC')
+            ->orderBy('a.priority', 'DESC')
+            ->addOrderBy('e.name', 'ASC')
             ->getQuery()
             ->getResult();
     }
@@ -59,6 +60,7 @@ class SeoAccompanimentRepository extends ServiceEntityRepository
             ->addSelect('dr')
             ->andWhere('e.agency = false')
             ->orderBy('a.enabled', 'DESC')
+            ->addOrderBy('a.priority', 'DESC')
             ->addOrderBy('e.name', 'ASC')
             ->getQuery()
             ->getResult();

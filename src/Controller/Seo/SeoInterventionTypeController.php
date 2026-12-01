@@ -5,6 +5,7 @@ namespace App\Controller\Seo;
 use App\Entity\SeoInterventionType;
 use App\Form\Seo\SeoInterventionTypeForm;
 use App\Repository\SeoInterventionTypeRepository;
+use App\Repository\UserRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,10 +27,12 @@ final class SeoInterventionTypeController extends AbstractController
     }
 
     #[Route('/nouveau', name: 'seo_type_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, UserRepository $userRepository): Response
     {
         $type = new SeoInterventionType();
-        $form = $this->createForm(SeoInterventionTypeForm::class, $type);
+        $form = $this->createForm(SeoInterventionTypeForm::class, $type, [
+            'staff_choices' => $userRepository->find17bStaffExcluding(),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -56,9 +59,15 @@ final class SeoInterventionTypeController extends AbstractController
     }
 
     #[Route('/{id}/modifier', name: 'seo_type_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, SeoInterventionType $type, EntityManagerInterface $entityManager): Response
-    {
-        $form = $this->createForm(SeoInterventionTypeForm::class, $type);
+    public function edit(
+        Request $request,
+        SeoInterventionType $type,
+        EntityManagerInterface $entityManager,
+        UserRepository $userRepository,
+    ): Response {
+        $form = $this->createForm(SeoInterventionTypeForm::class, $type, [
+            'staff_choices' => $userRepository->find17bStaffExcluding(),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {

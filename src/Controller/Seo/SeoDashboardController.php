@@ -4,6 +4,7 @@ namespace App\Controller\Seo;
 
 use App\Repository\SeoAccompanimentRepository;
 use App\Repository\SeoInterventionRepository;
+use App\Repository\SeoInterventionTypeRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -17,6 +18,7 @@ final class SeoDashboardController extends AbstractController
     public function index(
         SeoAccompanimentRepository $accompanimentRepository,
         SeoInterventionRepository $interventionRepository,
+        SeoInterventionTypeRepository $typeRepository,
     ): Response {
         $now = new \DateTimeImmutable('now');
         $yearStart = $now->setDate((int) $now->format('Y'), 1, 1)->setTime(0, 0);
@@ -41,6 +43,7 @@ final class SeoDashboardController extends AbstractController
 
         return $this->render('seo/dashboard.html.twig', [
             'rows' => $rows,
+            'subject_types' => $typeRepository->findAllOrdered(),
             'recent_interventions' => $interventionRepository->findFiltered(limit: 10),
             'year_label' => $yearStart->format('Y'),
         ]);

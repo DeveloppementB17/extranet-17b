@@ -37,6 +37,10 @@ class SeoAccompaniment implements EntrepriseOwnedInterface
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $developerReferent = null;
 
+    /** Site prioritaire identifié avec / par une cheffe de projet. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $priority = false;
+
     #[ORM\Column(options: ['default' => 'CURRENT_TIMESTAMP'])]
     private \DateTimeImmutable $createdAt;
 
@@ -119,6 +123,18 @@ class SeoAccompaniment implements EntrepriseOwnedInterface
     public function setDeveloperReferent(?User $developerReferent): self
     {
         $this->developerReferent = $developerReferent;
+
+        return $this;
+    }
+
+    public function isPriority(): bool
+    {
+        return $this->priority;
+    }
+
+    public function setPriority(bool $priority): self
+    {
+        $this->priority = $priority;
 
         return $this;
     }

@@ -36,7 +36,7 @@
                         <th class="px-4 py-3 font-semibold text-black">Entreprise</th>
                         <th class="px-4 py-3 font-semibold text-black">N° dossier</th>
                         <th class="px-4 py-3 font-semibold text-black">Chef de projet</th>
-                        <th class="px-4 py-3 font-semibold text-black">Réf. développeur</th>
+                        <th class="px-4 py-3 font-semibold text-black">Réf. site</th>
                         <th class="px-4 py-3 font-semibold text-black">Statut</th>
                         <th class="px-4 py-3 font-semibold text-black">Enveloppe annuelle</th>
                         <th class="px-4 py-3 font-semibold text-black text-right">Actions</th>
@@ -47,6 +47,9 @@
                         <tr class="hover:bg-neutral-50">
                             <td class="px-4 py-3 font-medium text-slate-900">
                                 <a href="{{ path('seo_accompaniment_show', { id: accompaniment.id }) }}" class="text-brand hover:underline">{{ accompaniment.entreprise.name }}</a>
+                                {% if accompaniment.priority %}
+                                    <span class="ml-2 inline-flex bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">Prioritaire</span>
+                                {% endif %}
                             </td>
                             <td class="px-4 py-3 text-slate-700">{{ accompaniment.dossierNumber ?: '—' }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ accompaniment.projectManager ? accompaniment.projectManager.displayName : '—' }}</td>
