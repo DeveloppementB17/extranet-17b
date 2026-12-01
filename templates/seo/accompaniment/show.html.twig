@@ -20,65 +20,67 @@
 
     <div class="panel py-8" data-controller="seo-type-guide">
         {% include 'seo/intervention/_type_guide_dialog.html.twig' with { types: types|default([]) } only %}
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="min-w-0 flex-1">
-                <h1 class="text-3xl font-extrabold tracking-tight text-black sm:text-4xl md:text-5xl">{{ accompaniment.entreprise.name }}</h1>
-                <div class="mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-600">
-                    {% if accompaniment.dossierNumber %}
-                        <span>Dossier {{ accompaniment.dossierNumber }}</span>
-                    {% endif %}
-                    {% if accompaniment.enabled %}
-                        <span class="inline-flex bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800 ring-1 ring-green-200">Actif</span>
-                    {% else %}
-                        <span class="inline-flex bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">Inactif</span>
-                    {% endif %}
-                    {% if accompaniment.priority %}
-                        <span class="inline-flex bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">Prioritaire</span>
-                    {% endif %}
+        <div class="border-2 border-slate-300 bg-white px-4 py-3 sm:px-5 sm:py-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <h1 class="text-2xl font-extrabold tracking-tight text-black sm:text-3xl">{{ accompaniment.entreprise.name }}</h1>
+                        {% if accompaniment.dossierNumber %}
+                            <span class="text-sm text-slate-600">Dossier {{ accompaniment.dossierNumber }}</span>
+                        {% endif %}
+                        {% if accompaniment.enabled %}
+                            <span class="inline-flex bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800 ring-1 ring-green-200">Actif</span>
+                        {% else %}
+                            <span class="inline-flex bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">Inactif</span>
+                        {% endif %}
+                        {% if accompaniment.priority %}
+                            <span class="inline-flex bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">Prioritaire</span>
+                        {% endif %}
+                    </div>
+                    <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-700">
+                        <div class="flex flex-wrap items-baseline gap-x-1.5">
+                            <dt class="text-slate-500">CDP</dt>
+                            <dd class="font-medium text-slate-900">{{ accompaniment.projectManager ? accompaniment.projectManager.displayName : '—' }}</dd>
+                        </div>
+                        <div class="flex flex-wrap items-baseline gap-x-1.5">
+                            <dt class="text-slate-500">Réf. site</dt>
+                            <dd class="font-medium text-slate-900">{{ accompaniment.developerReferent ? accompaniment.developerReferent.displayName : '—' }}</dd>
+                        </div>
+                        <div class="flex flex-wrap items-baseline gap-x-1.5">
+                            <dt class="text-slate-500">Renouvellement</dt>
+                            <dd class="font-medium text-slate-900">{{ accompaniment.renewalLabel ?: '—' }}</dd>
+                        </div>
+                    </dl>
                 </div>
-                <dl class="mt-4 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
-                    <div>
-                        <dt class="text-xs uppercase tracking-wide text-slate-500">Chef de projet</dt>
-                        <dd class="font-medium text-slate-900">{{ accompaniment.projectManager ? accompaniment.projectManager.displayName : '—' }}</dd>
+
+                <div class="flex shrink-0 flex-wrap items-stretch gap-2">
+                    <div class="min-w-[4.5rem] px-2.5 py-1.5 text-center ring-1 ring-slate-300">
+                        <div class="text-[10px] uppercase tracking-wide text-slate-500">Consommé {{ year }}</div>
+                        <div class="text-sm font-semibold text-slate-900">{{ used_year_minutes|duration_primary }}</div>
                     </div>
-                    <div>
-                        <dt class="text-xs uppercase tracking-wide text-slate-500">Référent développeur (site)</dt>
-                        <dd class="font-medium text-slate-900">{{ accompaniment.developerReferent ? accompaniment.developerReferent.displayName : '—' }}</dd>
+                    <div class="min-w-[4.5rem] px-2.5 py-1.5 text-center ring-1 ring-slate-300">
+                        <div class="text-[10px] uppercase tracking-wide text-slate-500">Reste</div>
+                        <div class="text-sm font-semibold {{ remaining_minutes < 0 ? 'text-amber-800' : 'text-slate-900' }}">
+                            {{ remaining_minutes|duration_primary }}
+                        </div>
                     </div>
-                    <div>
-                        <dt class="text-xs uppercase tracking-wide text-slate-500">Renouvellement</dt>
-                        <dd class="font-medium text-slate-900">{{ accompaniment.renewalLabel ?: '—' }}</dd>
+                    <div class="min-w-[4.5rem] px-2.5 py-1.5 text-center ring-1 ring-slate-300">
+                        <div class="text-[10px] uppercase tracking-wide text-slate-500">Enveloppe</div>
+                        <div class="text-sm font-semibold text-slate-900">{{ accompaniment.yearlyHours }}h</div>
                     </div>
-                </dl>
+                </div>
             </div>
 
-            <div class="flex shrink-0 flex-wrap items-center gap-3">
-                <div class="flex size-24 flex-col items-center justify-center p-2 text-center ring-1 ring-black sm:size-28">
-                    <div class="text-[10px] uppercase tracking-wide text-slate-500 sm:text-xs">Consommé {{ year }}</div>
-                    <div class="mt-1 text-base font-semibold text-slate-900 sm:text-lg">{{ used_year_minutes|duration_primary }}</div>
+            {% if over_budget %}
+                <div class="mt-3 border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    Enveloppe {{ year }} dépassée — le suivi reste possible.
                 </div>
-                <div class="flex size-24 flex-col items-center justify-center p-2 text-center ring-1 ring-black sm:size-28">
-                    <div class="text-[10px] uppercase tracking-wide text-slate-500 sm:text-xs">Reste</div>
-                    <div class="mt-1 text-base font-semibold {{ remaining_minutes < 0 ? 'text-amber-800' : 'text-slate-900' }} sm:text-lg">
-                        {{ remaining_minutes|duration_primary }}
-                    </div>
-                </div>
-                <div class="flex size-24 flex-col items-center justify-center p-2 text-center ring-1 ring-black sm:size-28">
-                    <div class="text-[10px] uppercase tracking-wide text-slate-500 sm:text-xs">Enveloppe</div>
-                    <div class="mt-1 text-base font-semibold text-slate-900 sm:text-lg">{{ accompaniment.yearlyHours }}h</div>
-                </div>
-            </div>
-        </div>
+            {% endif %}
 
-        {% if over_budget %}
-            <div class="mt-4 border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                Enveloppe {{ year }} dépassée — le suivi reste possible.
+            <div class="mt-3 flex flex-wrap gap-2">
+                <a class="inline-flex items-center gap-2 bg-brand-primary px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-primary-hover" href="{{ path('seo_intervention_new', { entreprise: accompaniment.entreprise.id }) }}">{{ icons.icon('plus-circle') }}Nouvelle intervention</a>
+                <a class="inline-flex items-center gap-2 border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50" href="{{ path('seo_accompaniment_edit', { id: accompaniment.id }) }}">{{ icons.icon('pencil') }}Configurer</a>
             </div>
-        {% endif %}
-
-        <div class="mt-6 flex flex-wrap gap-2">
-            <a class="inline-flex items-center gap-2 bg-brand-primary px-3 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover" href="{{ path('seo_intervention_new', { entreprise: accompaniment.entreprise.id }) }}">{{ icons.icon('plus-circle') }}Nouvelle intervention</a>
-            <a class="inline-flex items-center gap-2 border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" href="{{ path('seo_accompaniment_edit', { id: accompaniment.id }) }}">{{ icons.icon('pencil') }}Configurer</a>
         </div>
 
         <div
