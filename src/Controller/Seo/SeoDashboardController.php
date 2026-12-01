@@ -29,6 +29,17 @@ final class SeoDashboardController extends AbstractController
         $forcedEntreprise = $managedClientContext->getSelectedManagedEntreprise($user);
         $forcedEntrepriseIds = $managedClientContext->getForcedEntrepriseIds($user);
 
+        if ($forcedEntreprise instanceof Entreprise) {
+            $accompaniment = $accompanimentRepository->findOneByEntreprise($forcedEntreprise);
+            if ($accompaniment !== null) {
+                return $this->redirectToRoute('seo_accompaniment_show', [
+                    'id' => $accompaniment->getId(),
+                ]);
+            }
+
+            return $this->redirectToRoute('seo_accompaniment_new');
+        }
+
         $now = new \DateTimeImmutable('now');
         $yearStart = $now->setDate((int) $now->format('Y'), 1, 1)->setTime(0, 0);
         $yearEnd = $yearStart->modify('+1 year');
