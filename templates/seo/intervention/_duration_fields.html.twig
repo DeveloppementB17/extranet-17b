@@ -1,0 +1,25 @@
+<div data-controller="duration-unit" class="space-y-2">
+    {{ form_label(form.durationValue, null, { label_attr: { class: label_class|default('block text-lg font-semibold text-brand mb-2') } }) }}
+    <div class="mt-2 grid gap-3 {{ compact|default(false) ? '' : 'md:grid-cols-2' }} items-end">
+        {{ form_widget(form.durationValue) }}
+        <div class="flex border border-black" data-duration-unit-switch>
+            <button
+                type="button"
+                class="duration-unit-btn w-1/2 px-3 py-2 text-sm font-semibold text-slate-700"
+                data-unit="minutes"
+                data-duration-unit-target="button"
+                data-action="duration-unit#choose"
+            >Minutes</button>
+            <button
+                type="button"
+                class="duration-unit-btn w-1/2 px-3 py-2 text-sm font-semibold text-slate-700"
+                data-unit="hours"
+                data-duration-unit-target="button"
+                data-action="duration-unit#choose"
+            >Heures</button>
+        </div>
+    </div>
+    {{ form_widget(form.durationMinutes) }}
+    {{ form_widget(form.durationUnit) }}
+    {{ form_errors(form.durationValue) }}
+</div>

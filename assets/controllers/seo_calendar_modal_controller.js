@@ -52,6 +52,7 @@ export default class extends Controller {
                 throw new Error(`HTTP ${response.status}`);
             }
             this.bodyTarget.innerHTML = await response.text();
+            document.dispatchEvent(new CustomEvent('app:searchable-selects:init'));
         } catch {
             this.bodyTarget.innerHTML = '<p class="px-1 py-6 text-center text-sm text-red-700">Impossible de charger le formulaire.</p>';
         }
@@ -83,6 +84,7 @@ export default class extends Controller {
             if (response.ok || response.status === 422) {
                 this.titleTarget.textContent = 'Modifier l’intervention';
                 this.bodyTarget.innerHTML = await response.text();
+                document.dispatchEvent(new CustomEvent('app:searchable-selects:init'));
                 return;
             }
 

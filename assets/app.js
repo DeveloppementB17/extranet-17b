@@ -92,20 +92,25 @@ const destroyStaffClientSwitcher = () => {
     });
 };
 
+const searchableSelectSelector = '[data-entreprise-searchable], [data-select-searchable]';
+
 const initEntrepriseSearchableSelects = () => {
     if (!window.jQuery || !window.jQuery.fn || typeof window.jQuery.fn.select2 !== 'function') {
         return;
     }
 
-    document.querySelectorAll('[data-entreprise-searchable]').forEach((select) => {
+    document.querySelectorAll(searchableSelectSelector).forEach((select) => {
         if (select.dataset.select2Initialized === '1' || select.disabled) {
             return;
         }
 
+        const defaultPlaceholder = select.hasAttribute('data-entreprise-searchable')
+            ? 'Sélectionner une entreprise'
+            : 'Rechercher…';
         const $select = window.jQuery(select);
         $select.select2({
             width: '100%',
-            placeholder: select.getAttribute('data-placeholder') || 'Sélectionner une entreprise',
+            placeholder: select.getAttribute('data-placeholder') || defaultPlaceholder,
             allowClear: !select.required,
         });
 
@@ -118,7 +123,7 @@ const destroyEntrepriseSearchableSelects = () => {
         return;
     }
 
-    document.querySelectorAll('[data-entreprise-searchable]').forEach((select) => {
+    document.querySelectorAll(searchableSelectSelector).forEach((select) => {
         if (select.dataset.select2Initialized !== '1') {
             return;
         }
@@ -305,6 +310,7 @@ document.addEventListener('turbo:load', () => {
     initTimeCreditDonutChart();
     initOnboardingTour();
 });
+document.addEventListener('app:searchable-selects:init', initEntrepriseSearchableSelects);
 document.addEventListener('turbo:before-cache', () => {
     document.querySelectorAll('[data-flash-message]').forEach((message) => message.remove());
 });

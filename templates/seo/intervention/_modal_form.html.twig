@@ -1,73 +1,85 @@
 {% import '_icon_macros.html.twig' as icons %}
 
-{{ form_start(form, {
-    action: path('seo_intervention_edit', {
-        id: intervention.id,
-        modal: 1,
-        return_accompaniment: return_accompaniment_id,
-        year: return_year,
-    }),
-    attr: {
-        class: 'space-y-4',
-        'data-action': 'submit->seo-calendar-modal#submit',
-        'data-turbo': 'false',
-    },
-}) }}
-    <input type="hidden" name="modal" value="1">
-    <input type="hidden" name="return_accompaniment" value="{{ return_accompaniment_id }}">
-    <input type="hidden" name="year" value="{{ return_year }}">
+<div data-controller="seo-type-guide">
+    {% include 'seo/intervention/_type_guide_dialog.html.twig' with { types: types|default([]) } only %}
 
-    <div class="hidden">{{ form_widget(form.entreprise) }}</div>
+    {{ form_start(form, {
+        action: path('seo_intervention_edit', {
+            id: intervention.id,
+            modal: 1,
+            return_accompaniment: return_accompaniment_id,
+            year: return_year,
+        }),
+        attr: {
+            class: 'space-y-4',
+            'data-action': 'submit->seo-calendar-modal#submit',
+            'data-turbo': 'false',
+        },
+    }) }}
+        <input type="hidden" name="modal" value="1">
+        <input type="hidden" name="return_accompaniment" value="{{ return_accompaniment_id }}">
+        <input type="hidden" name="year" value="{{ return_year }}">
 
-    <p class="text-sm text-slate-600">
-        Entreprise
-        <span class="font-semibold text-slate-900">{{ intervention.entreprise.name }}</span>
-    </p>
+        <div class="hidden">{{ form_widget(form.entreprise) }}</div>
 
-    <div>
-        {{ form_label(form.type, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
-        {{ form_widget(form.type) }}
-        {{ form_errors(form.type) }}
-    </div>
-    <div>
-        {{ form_label(form.status, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
-        {{ form_widget(form.status) }}
-        {{ form_errors(form.status) }}
-    </div>
-    <div>
-        {{ form_label(form.title, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
-        {{ form_widget(form.title) }}
-        {{ form_errors(form.title) }}
-    </div>
-    <div>
-        {{ form_label(form.description, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
-        {{ form_widget(form.description) }}
-        {{ form_errors(form.description) }}
-    </div>
-    <div>
-        {{ form_label(form.durationMinutes, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
-        {{ form_widget(form.durationMinutes) }}
-        {{ form_errors(form.durationMinutes) }}
-    </div>
-    <div class="grid gap-4 sm:grid-cols-2">
-        <div>
-            {{ form_label(form.plannedAt, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
-            {{ form_widget(form.plannedAt) }}
-            {{ form_errors(form.plannedAt) }}
+        <p class="text-sm text-slate-600">
+            Entreprise
+            <span class="font-semibold text-slate-900">{{ intervention.entreprise.name }}</span>
+        </p>
+
+        <div data-select2-style="filter">
+            {{ form_label(form.type, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
+            {{ form_widget(form.type, { attr: form.type.vars.attr|merge({
+                'data-seo-type-guide-target': 'select',
+            }) }) }}
+            {{ form_errors(form.type) }}
+            <button
+                type="button"
+                class="mt-2 hidden text-sm font-semibold text-brand underline underline-offset-2"
+                data-seo-type-guide-target="openButton"
+                data-action="seo-type-guide#open"
+            >Voir le guide du sujet</button>
         </div>
         <div>
-            {{ form_label(form.doneAt, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
-            {{ form_widget(form.doneAt) }}
-            {{ form_errors(form.doneAt) }}
+            {{ form_label(form.status, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
+            {{ form_widget(form.status) }}
+            {{ form_errors(form.status) }}
         </div>
-    </div>
+        <div>
+            {{ form_label(form.title, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
+            {{ form_widget(form.title) }}
+            {{ form_errors(form.title) }}
+        </div>
+        <div>
+            {{ form_label(form.description, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
+            {{ form_widget(form.description) }}
+            {{ form_errors(form.description) }}
+        </div>
+        {% include 'seo/intervention/_duration_fields.html.twig' with {
+            form: form,
+            label_class: 'block text-sm font-semibold text-slate-800 mb-1',
+            compact: true,
+        } only %}
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+                {{ form_label(form.plannedAt, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
+                {{ form_widget(form.plannedAt) }}
+                {{ form_errors(form.plannedAt) }}
+            </div>
+            <div>
+                {{ form_label(form.doneAt, null, { label_attr: { class: 'block text-sm font-semibold text-slate-800 mb-1' } }) }}
+                {{ form_widget(form.doneAt) }}
+                {{ form_errors(form.doneAt) }}
+            </div>
+        </div>
 
-    <div class="flex flex-wrap items-center gap-2 pt-2">
-        <button type="button" class="inline-flex items-center gap-2 border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" data-action="seo-calendar-modal#backToDay">
-            Retour
-        </button>
-        <button type="submit" class="ml-auto inline-flex items-center gap-2 bg-brand-primary px-4 py-2 text-sm font-bold text-white hover:bg-brand-primary-hover">
-            {{ icons.icon('check') }}Enregistrer
-        </button>
-    </div>
-{{ form_end(form) }}
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+            <button type="button" class="inline-flex items-center gap-2 border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" data-action="seo-calendar-modal#backToDay">
+                Retour
+            </button>
+            <button type="submit" class="ml-auto inline-flex items-center gap-2 bg-brand-primary px-4 py-2 text-sm font-bold text-white hover:bg-brand-primary-hover">
+                {{ icons.icon('check') }}Enregistrer
+            </button>
+        </div>
+    {{ form_end(form) }}
+</div>
