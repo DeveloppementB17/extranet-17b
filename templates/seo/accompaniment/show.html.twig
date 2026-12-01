@@ -82,7 +82,7 @@
         </div>
 
         <div
-            class="mt-10"
+            class="mt-10 border-2 border-slate-300 bg-slate-50/60 p-4 sm:p-5"
             data-controller="seo-calendar-modal"
         >
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -91,39 +91,39 @@
                     <p class="mt-1 text-xs text-slate-600">
                         <span class="inline-block size-2.5 bg-green-600 align-middle"></span> Réalisée
                         <span class="ml-3 inline-block size-2.5 bg-amber-500 align-middle"></span> Planifiée
-                        <span class="ml-3 text-slate-500">Clique un jour coloré pour voir / modifier</span>
+                        <span class="ml-3 text-slate-500">Jours ouvrés · clique un jour coloré pour voir / modifier</span>
                     </p>
                 </div>
                 <div class="flex items-center gap-2 text-sm">
-                    <a class="border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50" href="{{ path('seo_accompaniment_show', { id: accompaniment.id, year: year - 1 }) }}">← {{ year - 1 }}</a>
+                    <a class="border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50" href="{{ path('seo_accompaniment_show', { id: accompaniment.id, year: year - 1 }) }}">← {{ year - 1 }}</a>
                     <span class="px-2 font-bold text-slate-900">{{ year }}</span>
-                    <a class="border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50" href="{{ path('seo_accompaniment_show', { id: accompaniment.id, year: year + 1 }) }}">{{ year + 1 }} →</a>
+                    <a class="border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50" href="{{ path('seo_accompaniment_show', { id: accompaniment.id, year: year + 1 }) }}">{{ year + 1 }} →</a>
                 </div>
             </div>
 
-            <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {% for month in calendar_months %}
-                    <div class="bg-white p-2 ring-1 ring-slate-200">
-                        <div class="mb-1 flex items-baseline justify-between gap-1">
-                            <h3 class="text-[11px] font-bold uppercase tracking-wide text-slate-800">{{ month.short_label }}</h3>
+                    <div class="bg-white p-2.5 ring-1 ring-slate-200">
+                        <div class="mb-1.5 flex items-baseline justify-between gap-1">
+                            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-800">{{ month.short_label }}</h3>
                             {% if month.count > 0 %}
                                 <span class="text-[10px] font-semibold text-slate-500">{{ month.count }}</span>
                             {% endif %}
                         </div>
-                        <div class="grid grid-cols-7 gap-px text-center text-[9px] leading-none text-slate-400">
-                            <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                        <div class="grid grid-cols-5 gap-0.5 text-center text-[10px] leading-none text-slate-400">
+                            <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span>
                         </div>
                         {% for week in month.weeks %}
-                            <div class="mt-px grid grid-cols-7 gap-px">
-                                {% for weekday in 1..7 %}
+                            <div class="mt-0.5 grid grid-cols-5 gap-0.5">
+                                {% for weekday in 1..5 %}
                                     {% set cell = week[weekday] %}
                                     {% if cell is null %}
-                                        <div class="h-4"></div>
+                                        <div class="h-6"></div>
                                     {% else %}
                                         {% set day_statuses = cell.interventions|map(i => i.status) %}
                                         {% set has_done = 'done' in day_statuses %}
                                         {% set has_planned = 'planned' in day_statuses %}
-                                        {% set day_classes = 'flex h-4 w-full items-center justify-center text-[9px] leading-none ' ~ (cell.interventions|length ? 'font-bold' : 'text-slate-500') ~ ' ' ~ (has_done ? 'bg-green-600 text-white' : (has_planned ? 'bg-amber-500 text-white' : '')) %}
+                                        {% set day_classes = 'flex h-6 w-full items-center justify-center text-[11px] leading-none ' ~ (cell.interventions|length ? 'font-bold' : 'text-slate-500') ~ ' ' ~ (has_done ? 'bg-green-600 text-white' : (has_planned ? 'bg-amber-500 text-white' : '')) %}
                                         {% if cell.interventions|length %}
                                             <button
                                                 type="button"
