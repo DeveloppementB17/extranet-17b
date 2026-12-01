@@ -8,8 +8,10 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\PositiveOrZero;
 
@@ -38,6 +40,12 @@ final class SeoAccompanimentForm extends AbstractType
             ->add('enabled', CheckboxType::class, [
                 'label' => 'Suivi SEO actif',
                 'required' => false,
+            ])
+            ->add('dossierNumber', TextType::class, [
+                'label' => 'N° de dossier',
+                'required' => false,
+                'constraints' => [new Length(max: 120)],
+                'attr' => ['class' => $fieldClass, 'placeholder' => 'ex. 23/0497'],
             ])
             ->add('yearlyHours', IntegerType::class, [
                 'label' => 'Enveloppe annuelle (heures)',

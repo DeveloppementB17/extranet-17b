@@ -38,6 +38,7 @@
                 <thead class="bg-brand-card text-slate-600 h-[66px]">
                     <tr>
                         <th class="px-4 py-3 font-semibold text-black">Entreprise</th>
+                        <th class="px-4 py-3 font-semibold text-black">N° dossier</th>
                         <th class="px-4 py-3 font-semibold text-black">Consommation {{ year_label }}</th>
                         <th class="px-4 py-3 font-semibold text-black text-right">Actions</th>
                     </tr>
@@ -47,6 +48,7 @@
                         {% set a = row.accompaniment %}
                         <tr class="hover:bg-neutral-50">
                             <td class="px-4 py-3 font-medium text-slate-900">{{ a.entreprise.name }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ a.dossierNumber ?: '—' }}</td>
                             <td class="px-4 py-3 {{ row.over_budget ? 'text-amber-800 font-medium' : 'text-slate-700' }}">
                                 {{ row.used_year_minutes|duration_hours_minutes }}
                                 <span class="text-slate-400">/</span>
@@ -61,7 +63,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="3" class="px-4 py-6 text-slate-600">
+                            <td colspan="4" class="px-4 py-6 text-slate-600">
                                 Aucun accompagnement SEO actif.
                                 <a href="{{ path('seo_accompaniment_new') }}" class="font-semibold text-brand underline underline-offset-2">Activer un client</a>
                             </td>

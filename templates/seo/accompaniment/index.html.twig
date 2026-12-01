@@ -34,6 +34,7 @@
                 <thead class="bg-brand-card text-slate-600 h-[66px]">
                     <tr>
                         <th class="px-4 py-3 font-semibold text-black">Entreprise</th>
+                        <th class="px-4 py-3 font-semibold text-black">N° dossier</th>
                         <th class="px-4 py-3 font-semibold text-black">Statut</th>
                         <th class="px-4 py-3 font-semibold text-black">Enveloppe annuelle</th>
                         <th class="px-4 py-3 font-semibold text-black text-right">Actions</th>
@@ -43,6 +44,7 @@
                     {% for accompaniment in accompaniments %}
                         <tr class="hover:bg-neutral-50">
                             <td class="px-4 py-3 font-medium text-slate-900">{{ accompaniment.entreprise.name }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ accompaniment.dossierNumber ?: '—' }}</td>
                             <td class="px-4 py-3">
                                 {% if accompaniment.enabled %}
                                     <span class="inline-flex bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800 ring-1 ring-green-200">Actif</span>
@@ -57,7 +59,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="4" class="px-4 py-6 text-slate-600">Aucun accompagnement configuré.</td>
+                            <td colspan="5" class="px-4 py-6 text-slate-600">Aucun accompagnement configuré.</td>
                         </tr>
                     {% endfor %}
                 </tbody>

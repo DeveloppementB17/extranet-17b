@@ -22,6 +22,9 @@ class SeoAccompaniment implements EntrepriseOwnedInterface
     #[ORM\Column(options: ['default' => false])]
     private bool $enabled = false;
 
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $dossierNumber = null;
+
     /** Enveloppe indicative en heures par année civile (dépassement autorisé). */
     #[ORM\Column(options: ['default' => 0])]
     private int $yearlyHours = 0;
@@ -50,6 +53,22 @@ class SeoAccompaniment implements EntrepriseOwnedInterface
     public function setEnabled(bool $enabled): self
     {
         $this->enabled = $enabled;
+
+        return $this;
+    }
+
+    public function getDossierNumber(): ?string
+    {
+        return $this->dossierNumber;
+    }
+
+    public function setDossierNumber(?string $dossierNumber): self
+    {
+        $dossierNumber = $dossierNumber !== null ? trim($dossierNumber) : null;
+        if ($dossierNumber === '' || $dossierNumber === '???') {
+            $dossierNumber = null;
+        }
+        $this->dossierNumber = $dossierNumber;
 
         return $this;
     }
