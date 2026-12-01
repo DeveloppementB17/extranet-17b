@@ -29,6 +29,14 @@ class SeoAccompaniment implements EntrepriseOwnedInterface
     #[ORM\Column(options: ['default' => 0])]
     private int $yearlyHours = 0;
 
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $projectManager = null;
+
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $developerReferent = null;
+
     #[ORM\Column(options: ['default' => 'CURRENT_TIMESTAMP'])]
     private \DateTimeImmutable $createdAt;
 
@@ -89,6 +97,30 @@ class SeoAccompaniment implements EntrepriseOwnedInterface
     public function getYearlyMinutesBudget(): int
     {
         return $this->yearlyHours * 60;
+    }
+
+    public function getProjectManager(): ?User
+    {
+        return $this->projectManager;
+    }
+
+    public function setProjectManager(?User $projectManager): self
+    {
+        $this->projectManager = $projectManager;
+
+        return $this;
+    }
+
+    public function getDeveloperReferent(): ?User
+    {
+        return $this->developerReferent;
+    }
+
+    public function setDeveloperReferent(?User $developerReferent): self
+    {
+        $this->developerReferent = $developerReferent;
+
+        return $this;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

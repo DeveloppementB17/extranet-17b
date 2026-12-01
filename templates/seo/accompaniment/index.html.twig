@@ -35,6 +35,8 @@
                     <tr>
                         <th class="px-4 py-3 font-semibold text-black">Entreprise</th>
                         <th class="px-4 py-3 font-semibold text-black">N° dossier</th>
+                        <th class="px-4 py-3 font-semibold text-black">Chef de projet</th>
+                        <th class="px-4 py-3 font-semibold text-black">Réf. développeur</th>
                         <th class="px-4 py-3 font-semibold text-black">Statut</th>
                         <th class="px-4 py-3 font-semibold text-black">Enveloppe annuelle</th>
                         <th class="px-4 py-3 font-semibold text-black text-right">Actions</th>
@@ -43,8 +45,12 @@
                 <tbody class="divide-y divide-slate-200 bg-white">
                     {% for accompaniment in accompaniments %}
                         <tr class="hover:bg-neutral-50">
-                            <td class="px-4 py-3 font-medium text-slate-900">{{ accompaniment.entreprise.name }}</td>
+                            <td class="px-4 py-3 font-medium text-slate-900">
+                                <a href="{{ path('seo_accompaniment_show', { id: accompaniment.id }) }}" class="text-brand hover:underline">{{ accompaniment.entreprise.name }}</a>
+                            </td>
                             <td class="px-4 py-3 text-slate-700">{{ accompaniment.dossierNumber ?: '—' }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ accompaniment.projectManager ? accompaniment.projectManager.displayName : '—' }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ accompaniment.developerReferent ? accompaniment.developerReferent.displayName : '—' }}</td>
                             <td class="px-4 py-3">
                                 {% if accompaniment.enabled %}
                                     <span class="inline-flex bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800 ring-1 ring-green-200">Actif</span>
@@ -54,12 +60,14 @@
                             </td>
                             <td class="px-4 py-3 text-slate-700">{{ accompaniment.yearlyHours }}h</td>
                             <td class="px-4 py-3 text-right">
+                                <a href="{{ path('seo_accompaniment_show', { id: accompaniment.id }) }}" class="text-brand hover:underline">Voir</a>
+                                <span class="text-slate-300">·</span>
                                 <a href="{{ path('seo_accompaniment_edit', { id: accompaniment.id }) }}" class="text-brand hover:underline">Modifier</a>
                             </td>
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="5" class="px-4 py-6 text-slate-600">Aucun accompagnement configuré.</td>
+                            <td colspan="7" class="px-4 py-6 text-slate-600">Aucun accompagnement configuré.</td>
                         </tr>
                     {% endfor %}
                 </tbody>

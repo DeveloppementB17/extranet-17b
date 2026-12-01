@@ -3,9 +3,12 @@
 namespace App\Controller\Seo;
 
 use App\Entity\SeoAccompaniment;
+use App\Entity\SeoIntervention;
 use App\Form\Seo\SeoAccompanimentForm;
 use App\Repository\EntrepriseRepository;
 use App\Repository\SeoAccompanimentRepository;
+use App\Repository\SeoInterventionRepository;
+use App\Repository\UserRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,17 +29,122 @@ final class SeoAccompanimentController extends AbstractController
         ]);
     }
 
+    #[Route('/{id}', name: 'seo_accompaniment_show', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function show(
+        Request $request,
+        SeoAccompaniment $accompaniment,
+        SeoInterventionRepository $interventionRepository,
+    ): Response {
+        $entreprise = $accompaniment->getEntreprise();
+        if ($entreprise === null) {
+            throw $this->createNotFoundException('Entreprise introuvable.');
+        }
+
+        $year = $request->query->getInt('year', (int) (new \DateTimeImmutable('now'))->format('Y'));
+        if ($year < 2000 || $year > 2100) {
+            $year = (int) (new \DateTimeImmutable('now'))->format('Y');
+        }
+
+        $yearStart = new \DateTimeImmutable(sprintf('%d-01-01 00:00:00', $year));
+        $yearEnd = $yearStart->modify('+1 year');
+        $usedYearMinutes = $interventionRepository->sumDoneMinutesForEntrepriseBetween($entreprise, $yearStart, $yearEnd);
+        $budgetMinutes = $accompaniment->getYearlyMinutesBudget();
+        $remainingMinutes = $budgetMinutes - $usedYearMinutes;
+
+        $yearInterventions = $interventionRepository->findForEntrepriseInYear($entreprise, $year);
+        usort(
+            $yearInterventions,
+            static function (SeoIntervention $a, SeoIntervention $b): int {
+                $dateA = $a->getStatus() === SeoIntervention::STATUS_DONE ? $a->getDoneAt() : $a->getPlannedAt();
+                $dateB = $b->getStatus() === SeoIntervention::STATUS_DONE ? $b->getDoneAt() : $b->getPlannedAt();
+                $tsA = $dateA?->getTimestamp() ?? 0;
+                $tsB = $dateB?->getTimestamp() ?? 0;
+
+                return $tsA <=> $tsB ?: (($a->getId() ?? 0) <=> ($b->getId() ?? 0));
+            }
+        );
+        $allInterventions = $interventionRepository->findFiltered($entreprise);
+
+        $monthlyCounts = array_fill(1, 12, 0);
+        $monthlyMinutes = array_fill(1, 12, 0);
+        /** @var array<string, list<SeoIntervention>> $byDay */
+        $byDay = [];
+
+        foreach ($yearInterventions as $intervention) {
+            $date = $intervention->getStatus() === SeoIntervention::STATUS_DONE
+                ? $intervention->getDoneAt()
+                : $intervention->getPlannedAt();
+            if ($date === null) {
+                continue;
+            }
+
+            $month = (int) $date->format('n');
+            ++$monthlyCounts[$month];
+            $monthlyMinutes[$month] += $intervention->getDurationMinutes() ?? 0;
+
+            $dayKey = $date->format('Y-m-d');
+            $byDay[$dayKey][] = $intervention;
+        }
+
+        $maxMonthlyCount = max(1, ...array_values($monthlyCounts));
+
+        $calendarMonths = [];
+        for ($month = 1; $month <= 12; ++$month) {
+            $first = new \DateTimeImmutable(sprintf('%d-%02d-01', $year, $month));
+            $daysInMonth = (int) $first->format('t');
+            $weeks = [];
+            $week = array_fill(1, 7, null);
+            for ($day = 1; $day <= $daysInMonth; ++$day) {
+                $date = $first->setDate($year, $month, $day);
+                $weekday = (int) $date->format('N');
+                $key = $date->format('Y-m-d');
+                $week[$weekday] = [
+                    'day' => $day,
+                    'key' => $key,
+                    'interventions' => $byDay[$key] ?? [],
+                ];
+                if ($weekday === 7 || $day === $daysInMonth) {
+                    $weeks[] = $week;
+                    $week = array_fill(1, 7, null);
+                }
+            }
+
+            $calendarMonths[] = [
+                'number' => $month,
+                'full_label' => $this->frenchMonthLabel($month),
+                'weeks' => $weeks,
+                'count' => $monthlyCounts[$month],
+                'minutes' => $monthlyMinutes[$month],
+            ];
+        }
+
+        return $this->render('seo/accompaniment/show.html.twig', [
+            'accompaniment' => $accompaniment,
+            'year' => $year,
+            'used_year_minutes' => $usedYearMinutes,
+            'remaining_minutes' => $remainingMinutes,
+            'budget_minutes' => $budgetMinutes,
+            'over_budget' => $budgetMinutes > 0 && $usedYearMinutes > $budgetMinutes,
+            'interventions' => $allInterventions,
+            'calendar_months' => $calendarMonths,
+            'monthly_counts' => $monthlyCounts,
+            'max_monthly_count' => $maxMonthlyCount,
+        ]);
+    }
+
     #[Route('/nouveau', name: 'seo_accompaniment_new', methods: ['GET', 'POST'])]
     public function new(
         Request $request,
         EntityManagerInterface $entityManager,
         EntrepriseRepository $entrepriseRepository,
         SeoAccompanimentRepository $accompanimentRepository,
+        UserRepository $userRepository,
     ): Response {
         $accompaniment = new SeoAccompaniment();
         $form = $this->createForm(SeoAccompanimentForm::class, $accompaniment, [
             'with_entreprise' => true,
             'entreprise_choices' => $entrepriseRepository->findNonAgencyOrdered(),
+            'staff_choices' => $userRepository->find17bStaffExcluding(),
         ]);
         $form->handleRequest($request);
 
@@ -67,7 +175,7 @@ final class SeoAccompanimentController extends AbstractController
             }
             $this->addFlash('success', 'Accompagnement SEO créé.');
 
-            return $this->redirectToRoute('seo_accompaniment_index');
+            return $this->redirectToRoute('seo_accompaniment_show', ['id' => $accompaniment->getId()]);
         }
 
         return $this->render('seo/accompaniment/form.html.twig', [
@@ -82,9 +190,11 @@ final class SeoAccompanimentController extends AbstractController
         Request $request,
         SeoAccompaniment $accompaniment,
         EntityManagerInterface $entityManager,
+        UserRepository $userRepository,
     ): Response {
         $form = $this->createForm(SeoAccompanimentForm::class, $accompaniment, [
             'with_entreprise' => false,
+            'staff_choices' => $userRepository->find17bStaffExcluding(),
         ]);
         $form->handleRequest($request);
 
@@ -93,7 +203,7 @@ final class SeoAccompanimentController extends AbstractController
             $entityManager->flush();
             $this->addFlash('success', 'Accompagnement SEO mis à jour.');
 
-            return $this->redirectToRoute('seo_accompaniment_index');
+            return $this->redirectToRoute('seo_accompaniment_show', ['id' => $accompaniment->getId()]);
         }
 
         return $this->render('seo/accompaniment/form.html.twig', [
@@ -101,5 +211,24 @@ final class SeoAccompanimentController extends AbstractController
             'title' => 'Modifier l’accompagnement SEO',
             'accompaniment' => $accompaniment,
         ]);
+    }
+
+    private function frenchMonthLabel(int $month): string
+    {
+        return match ($month) {
+            1 => 'Janvier',
+            2 => 'Février',
+            3 => 'Mars',
+            4 => 'Avril',
+            5 => 'Mai',
+            6 => 'Juin',
+            7 => 'Juillet',
+            8 => 'Août',
+            9 => 'Septembre',
+            10 => 'Octobre',
+            11 => 'Novembre',
+            12 => 'Décembre',
+            default => (string) $month,
+        };
     }
 }

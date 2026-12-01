@@ -76,4 +76,35 @@ class SeoInterventionRepository extends ServiceEntityRepository
 
         return (int) $result;
     }
+
+    /**
+     * Interventions d’une entreprise positionnées sur l’année (réalisées via doneAt, planifiées via plannedAt).
+     *
+     * @return list<SeoIntervention>
+     */
+    public function findForEntrepriseInYear(Entreprise $entreprise, int $year): array
+    {
+        $from = new \DateTimeImmutable(sprintf('%d-01-01 00:00:00', $year));
+        $to = $from->modify('+1 year');
+
+        return $this->createQueryBuilder('i')
+            ->innerJoin('i.type', 't')
+            ->addSelect('t')
+            ->leftJoin('i.createdBy', 'u')
+            ->addSelect('u')
+            ->andWhere('i.entreprise = :entreprise')
+            ->andWhere('(
+                (i.status = :done AND i.doneAt >= :from AND i.doneAt < :to)
+                OR
+                (i.status = :planned AND i.plannedAt >= :from AND i.plannedAt < :to)
+            )')
+            ->setParameter('entreprise', $entreprise)
+            ->setParameter('done', SeoIntervention::STATUS_DONE)
+            ->setParameter('planned', SeoIntervention::STATUS_PLANNED)
+            ->setParameter('from', $from)
+            ->setParameter('to', $to)
+            ->addOrderBy('i.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

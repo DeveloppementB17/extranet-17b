@@ -55,6 +55,13 @@ final class SeoInterventionController extends AbstractController
     ): Response {
         $intervention = new SeoIntervention();
         $intervention->setStatus(SeoIntervention::STATUS_PLANNED);
+        $prefillEntrepriseId = $request->query->getInt('entreprise');
+        if ($prefillEntrepriseId > 0) {
+            $prefillEntreprise = $entrepriseRepository->find($prefillEntrepriseId);
+            if ($prefillEntreprise !== null) {
+                $intervention->setEntreprise($prefillEntreprise);
+            }
+        }
 
         $form = $this->createForm(SeoInterventionForm::class, $intervention, [
             'entreprise_choices' => $entrepriseRepository->findNonAgencyOrdered(),
@@ -71,7 +78,9 @@ final class SeoInterventionController extends AbstractController
             $entityManager->flush();
             $this->addFlash('success', 'Intervention SEO créée.');
 
-            return $this->redirectToRoute('seo_intervention_index');
+            return $this->redirectToRoute('seo_intervention_index', [
+                'entreprise' => $intervention->getEntreprise()?->getId(),
+            ]);
         }
 
         return $this->render('seo/intervention/form.html.twig', [

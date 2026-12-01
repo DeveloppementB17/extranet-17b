@@ -4,6 +4,7 @@ namespace App\Form\Seo;
 
 use App\Entity\Entreprise;
 use App\Entity\SeoAccompaniment;
+use App\Entity\User;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -52,6 +53,24 @@ final class SeoAccompanimentForm extends AbstractType
                 'help' => 'Indicateur annuel : le dépassement reste possible.',
                 'constraints' => [new PositiveOrZero()],
                 'attr' => ['class' => $fieldClass, 'min' => 0],
+            ])
+            ->add('projectManager', EntityType::class, [
+                'class' => User::class,
+                'choices' => $options['staff_choices'],
+                'choice_label' => static fn (User $user): string => $user->getDisplayName(),
+                'label' => 'Chef de projet',
+                'required' => false,
+                'placeholder' => '— Non défini —',
+                'attr' => ['class' => $fieldClass],
+            ])
+            ->add('developerReferent', EntityType::class, [
+                'class' => User::class,
+                'choices' => $options['staff_choices'],
+                'choice_label' => static fn (User $user): string => $user->getDisplayName(),
+                'label' => 'Référent développeur',
+                'required' => false,
+                'placeholder' => '— Non défini —',
+                'attr' => ['class' => $fieldClass],
             ]);
     }
 
@@ -61,8 +80,10 @@ final class SeoAccompanimentForm extends AbstractType
             'data_class' => SeoAccompaniment::class,
             'with_entreprise' => true,
             'entreprise_choices' => [],
+            'staff_choices' => [],
         ]);
         $resolver->setAllowedTypes('with_entreprise', 'bool');
         $resolver->setAllowedTypes('entreprise_choices', 'array');
+        $resolver->setAllowedTypes('staff_choices', 'array');
     }
 }

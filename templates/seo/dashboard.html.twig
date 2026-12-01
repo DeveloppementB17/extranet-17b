@@ -39,6 +39,7 @@
                     <tr>
                         <th class="px-4 py-3 font-semibold text-black">Entreprise</th>
                         <th class="px-4 py-3 font-semibold text-black">N° dossier</th>
+                        <th class="px-4 py-3 font-semibold text-black">Chef de projet</th>
                         <th class="px-4 py-3 font-semibold text-black">Consommation {{ year_label }}</th>
                         <th class="px-4 py-3 font-semibold text-black text-right">Actions</th>
                     </tr>
@@ -47,8 +48,11 @@
                     {% for row in rows %}
                         {% set a = row.accompaniment %}
                         <tr class="hover:bg-neutral-50">
-                            <td class="px-4 py-3 font-medium text-slate-900">{{ a.entreprise.name }}</td>
+                            <td class="px-4 py-3 font-medium text-slate-900">
+                                <a href="{{ path('seo_accompaniment_show', { id: a.id }) }}" class="text-brand hover:underline">{{ a.entreprise.name }}</a>
+                            </td>
                             <td class="px-4 py-3 text-slate-700">{{ a.dossierNumber ?: '—' }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ a.projectManager ? a.projectManager.displayName : '—' }}</td>
                             <td class="px-4 py-3 {{ row.over_budget ? 'text-amber-800 font-medium' : 'text-slate-700' }}">
                                 {{ row.used_year_minutes|duration_hours_minutes }}
                                 <span class="text-slate-400">/</span>
@@ -58,12 +62,14 @@
                                 {% endif %}
                             </td>
                             <td class="px-4 py-3 text-right">
+                                <a href="{{ path('seo_accompaniment_show', { id: a.id }) }}" class="text-brand hover:underline">Voir</a>
+                                <span class="text-slate-300">·</span>
                                 <a href="{{ path('seo_accompaniment_edit', { id: a.id }) }}" class="text-brand hover:underline">Configurer</a>
                             </td>
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="4" class="px-4 py-6 text-slate-600">
+                            <td colspan="5" class="px-4 py-6 text-slate-600">
                                 Aucun accompagnement SEO actif.
                                 <a href="{{ path('seo_accompaniment_new') }}" class="font-semibold text-brand underline underline-offset-2">Activer un client</a>
                             </td>

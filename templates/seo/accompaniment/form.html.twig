@@ -51,6 +51,16 @@
                 {{ form_help(form.yearlyHours) }}
                 {{ form_errors(form.yearlyHours) }}
             </div>
+            <div>
+                {{ form_label(form.projectManager, null, { label_attr: { class: 'block text-lg font-semibold text-brand mb-2' } }) }}
+                {{ form_widget(form.projectManager) }}
+                {{ form_errors(form.projectManager) }}
+            </div>
+            <div>
+                {{ form_label(form.developerReferent, null, { label_attr: { class: 'block text-lg font-semibold text-brand mb-2' } }) }}
+                {{ form_widget(form.developerReferent) }}
+                {{ form_errors(form.developerReferent) }}
+            </div>
             <div class="flex flex-wrap gap-3">
                 <button type="submit" class="ml-auto inline-flex items-center gap-2 bg-brand-primary px-6 py-2 text-sm font-bold text-white hover:bg-brand-primary-hover button">{{ icons.icon('check') }}Enregistrer</button>
                 <a class="inline-flex items-center gap-2 border border-slate-200 px-6 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50" href="{{ path('seo_accompaniment_index') }}">{{ icons.icon('x') }}Annuler</a>

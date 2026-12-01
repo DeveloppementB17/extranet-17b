@@ -130,6 +130,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
+     * Libellé nominatif (prénom + nom) avec repli sur l’email.
+     */
+    public function getDisplayName(): string
+    {
+        $parts = array_values(array_filter([$this->firstName, $this->lastName], static fn (?string $v): bool => $v !== null && $v !== ''));
+
+        return $parts !== [] ? implode(' ', $parts) : $this->email;
+    }
+
+    /**
      * Initiale affichée dans l’avatar de navigation.
      */
     public function getSidebarInitial(): string
