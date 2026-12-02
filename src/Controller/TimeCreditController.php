@@ -17,6 +17,7 @@ use App\Service\DurationFormatter;
 use App\Service\TimeCreditBalanceRecalculator;
 use App\Security\Voter\TimeCreditMovementVoter;
 use App\Security\Voter\TimeCreditVoter;
+use App\Tenant\CustomerEntrepriseContext;
 use App\Tenant\EntrepriseContext;
 use App\Tenant\ManagedClientContext;
 use Doctrine\ORM\EntityManagerInterface;
@@ -41,6 +42,7 @@ final class TimeCreditController extends AbstractController
         TimeCreditRepository $timeCreditRepository,
         ManagedClientContext $managedClientContext,
         EntrepriseContext $entrepriseContext,
+        CustomerEntrepriseContext $customerEntrepriseContext,
     ): Response {
         $actor = $this->getUser();
         if (!$actor instanceof User) {
@@ -64,6 +66,7 @@ final class TimeCreditController extends AbstractController
             }
         } elseif ($actor->isCustomerActor()) {
             $forcedEntreprise = $entrepriseContext->getCurrentEntreprise();
+            $forcedEntrepriseIds = $customerEntrepriseContext->getForcedEntrepriseIds($actor);
         }
 
         $isAdminListView = $actor->is17bStaff() || $actor->isCustomerActor();

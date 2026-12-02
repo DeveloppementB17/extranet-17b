@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['managedBlock', 'accessibleBlock', 'seoAccessBlock', 'roleSelect', 'entrepriseSelect'];
+    static targets = ['managedBlock', 'accessibleBlock', 'accessibleSelect', 'seoAccessBlock', 'roleSelect', 'entrepriseSelect'];
 
     static values = {
         agencyEntrepriseId: Number,
@@ -23,12 +23,9 @@ export default class extends Controller {
 
         if (this.hasAccessibleBlockTarget) {
             this.accessibleBlockTarget.classList.toggle('hidden', !isCustomer);
-            this.accessibleBlockTarget.querySelectorAll('input[type="checkbox"]').forEach((input) => {
-                input.disabled = !isCustomer;
-                if (!isCustomer) {
-                    input.checked = false;
-                }
-            });
+            if (this.hasAccessibleSelectTarget) {
+                this.syncAccessibleSelect(isCustomer);
+            }
         }
 
         if (this.hasSeoAccessBlockTarget) {
@@ -50,5 +47,41 @@ export default class extends Controller {
                 window.jQuery(select).val(value).trigger('change');
             }
         }
+    }
+
+    syncAccessibleSelect(isCustomer) {
+        const select = this.accessibleSelectTarget;
+        const $select = window.jQuery?.(select);
+
+        if (!isCustomer) {
+            Array.from(select.options).forEach((option) => {
+                option.selected = false;
+            });
+            if ($select?.data('select2')) {
+                $select.val(null).trigger('change');
+                $select.select2('destroy');
+                delete select.dataset.select2Initialized;
+            }
+            select.disabled = true;
+
+            return;
+        }
+
+        select.disabled = false;
+        if (!window.jQuery?.fn?.select2) {
+            return;
+        }
+
+        if (select.dataset.select2Initialized === '1' && window.jQuery(select).data('select2')) {
+            return;
+        }
+
+        window.jQuery(select).select2({
+            width: '100%',
+            placeholder: select.getAttribute('data-placeholder') || 'Rechercher et sélectionner des entreprises',
+            allowClear: true,
+            closeOnSelect: false,
+        });
+        select.dataset.select2Initialized = '1';
     }
 }

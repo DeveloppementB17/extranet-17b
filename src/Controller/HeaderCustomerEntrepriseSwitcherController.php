@@ -34,6 +34,7 @@ final class HeaderCustomerEntrepriseSwitcherController extends AbstractControlle
         return $this->render('header/_customer_entreprise_switcher.html.twig', [
             'entreprises' => $entreprises,
             'selected_entreprise' => $customerEntrepriseContext->getSelectedEntreprise($user),
+            'all_scope' => $customerEntrepriseContext->isAllScope($user),
             'return_to' => (string) $request->query->get('return_to', '/'),
         ]);
     }
@@ -54,7 +55,21 @@ final class HeaderCustomerEntrepriseSwitcherController extends AbstractControlle
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
 
-        $entrepriseId = (int) $request->request->get('entreprise_id', 0);
+        $rawEntrepriseId = trim((string) $request->request->get('entreprise_id', ''));
+        if ($rawEntrepriseId === CustomerEntrepriseContext::SWITCHER_VALUE_ALL) {
+            try {
+                $customerEntrepriseContext->setAllScope($user);
+            } catch (\InvalidArgumentException) {
+                $this->addFlash('error', 'Vue globale non disponible.');
+
+                return $this->redirectToRoute('app_home');
+            }
+            $this->addFlash('success', 'Vue : toutes les entreprises.');
+
+            return $this->redirectToRoute('app_home');
+        }
+
+        $entrepriseId = (int) $rawEntrepriseId;
         $entreprise = $entrepriseId > 0 ? $entrepriseRepository->find($entrepriseId) : null;
 
         if (!$entreprise instanceof Entreprise || !$user->canAccessEntreprise($entreprise)) {

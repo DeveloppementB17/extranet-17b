@@ -82,13 +82,24 @@ class DocumentRepository extends ServiceEntityRepository
         }
 
         if ($user->isCustomerActor()) {
-            $entreprise = $forcedEntreprise ?? $user->getEntreprise();
-            if (!$entreprise instanceof Entreprise || !$user->canAccessEntreprise($entreprise)) {
+            if ($forcedEntreprise instanceof Entreprise) {
+                if (!$user->canAccessEntreprise($forcedEntreprise)) {
+                    return [];
+                }
+
+                $qb->andWhere('d.entreprise = :e')
+                    ->setParameter('e', $forcedEntreprise);
+
+                return $qb->getQuery()->getResult();
+            }
+
+            $ids = $forcedEntrepriseIds ?? $user->getCustomerAccessibleEntrepriseIds();
+            if ($ids === []) {
                 return [];
             }
 
-            $qb->andWhere('d.entreprise = :e')
-                ->setParameter('e', $entreprise);
+            $qb->andWhere('d.entreprise IN (:ids)')
+                ->setParameter('ids', $ids);
 
             return $qb->getQuery()->getResult();
         }

@@ -10,6 +10,7 @@ use Symfony\Bundle\SecurityBundle\Security;
  * Source unique de vérité pour l'entreprise "courante".
  *
  * - Compte client : entreprise sélectionnée en session (sinon rattachement principal).
+ *   En vue « toutes les entreprises », retourne null (filtre Doctrine multi-ids via subscriber).
  * - Staff 17b : entreprise de rattachement (agence) ; le client actif passe par ManagedClientContext.
  */
 final class EntrepriseContext

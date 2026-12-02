@@ -281,5 +281,17 @@ final class DocumentTenantAndClientTest extends DocumentWebTestCase
         $htmlSud = (string) $browser->getResponse()->getContent();
         self::assertStringContainsString('DOC-SUD-A-001', $htmlSud);
         self::assertStringNotContainsString('NOTE-NORD-1', $htmlSud);
+
+        $browser->request('POST', '/customer/entreprise/activate', [
+            '_token' => $token,
+            'entreprise_id' => '__all__',
+        ]);
+        self::assertResponseRedirects('/');
+
+        $browser->request('GET', '/documents');
+        self::assertResponseIsSuccessful();
+        $htmlAll = (string) $browser->getResponse()->getContent();
+        self::assertStringContainsString('NOTE-NORD-1', $htmlAll);
+        self::assertStringContainsString('DOC-SUD-A-001', $htmlAll);
     }
 }

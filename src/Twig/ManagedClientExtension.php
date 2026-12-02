@@ -27,6 +27,7 @@ final class ManagedClientExtension extends AbstractExtension
             new TwigFunction('managed_selected_client', $this->getManagedSelectedClient(...)),
             new TwigFunction('staff_client_view_enabled', $this->isStaffClientViewEnabled(...)),
             new TwigFunction('customer_selected_entreprise', $this->getCustomerSelectedEntreprise(...)),
+            new TwigFunction('customer_all_entreprises_scope', $this->isCustomerAllEntreprisesScope(...)),
         ];
     }
 
@@ -58,5 +59,15 @@ final class ManagedClientExtension extends AbstractExtension
         }
 
         return $this->customerEntrepriseContext->getSelectedEntreprise($user);
+    }
+
+    public function isCustomerAllEntreprisesScope(): bool
+    {
+        $user = $this->security->getUser();
+        if (!$user instanceof User || !$user->isCustomerActor()) {
+            return false;
+        }
+
+        return $this->customerEntrepriseContext->isAllScope($user);
     }
 }

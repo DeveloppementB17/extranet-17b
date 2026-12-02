@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
  */
 final class CustomerEntrepriseContext
 {
+    public const SWITCHER_VALUE_ALL = '__all__';
+
     private const SESSION_KEY = 'customer_selected_entreprise_id';
 
     public function __construct(
@@ -22,9 +24,22 @@ final class CustomerEntrepriseContext
     ) {
     }
 
+    public function isAllScope(User $actor): bool
+    {
+        if (!$actor->isCustomerActor()) {
+            return false;
+        }
+
+        return $this->requestStack->getSession()->get(self::SESSION_KEY) === self::SWITCHER_VALUE_ALL;
+    }
+
     public function getSelectedEntreprise(User $actor): ?Entreprise
     {
         if (!$actor->isCustomerActor()) {
+            return null;
+        }
+
+        if ($this->isAllScope($actor)) {
             return null;
         }
 
@@ -35,7 +50,8 @@ final class CustomerEntrepriseContext
             return $primary;
         }
 
-        $selectedId = (int) $session->get(self::SESSION_KEY);
+        $raw = $session->get(self::SESSION_KEY);
+        $selectedId = (int) $raw;
         if ($selectedId <= 0) {
             $session->remove(self::SESSION_KEY);
 
@@ -65,6 +81,19 @@ final class CustomerEntrepriseContext
         $this->requestStack->getSession()->set(self::SESSION_KEY, $entreprise->getId());
     }
 
+    public function setAllScope(User $actor): void
+    {
+        if (!$actor->isCustomerActor()) {
+            throw new \InvalidArgumentException('Vue globale réservée aux comptes clients.');
+        }
+
+        if (\count($this->getSwitchableEntreprises($actor)) < 2) {
+            throw new \InvalidArgumentException('La vue globale nécessite plusieurs entreprises accessibles.');
+        }
+
+        $this->requestStack->getSession()->set(self::SESSION_KEY, self::SWITCHER_VALUE_ALL);
+    }
+
     public function clearSelectedEntreprise(User $actor): void
     {
         if (!$actor->isCustomerActor()) {
@@ -72,6 +101,20 @@ final class CustomerEntrepriseContext
         }
 
         $this->requestStack->getSession()->remove(self::SESSION_KEY);
+    }
+
+    /**
+     * IDs à forcer sur les listes en vue globale (null = une seule entreprise via getSelectedEntreprise).
+     *
+     * @return list<int>|null
+     */
+    public function getForcedEntrepriseIds(User $actor): ?array
+    {
+        if (!$this->isAllScope($actor)) {
+            return null;
+        }
+
+        return $actor->getCustomerAccessibleEntrepriseIds();
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Repository\DocumentCategoryRepository;
 use App\Repository\DocumentRepository;
 use App\Repository\EntrepriseRepository;
 use App\Security\Voter\DocumentVoter;
+use App\Tenant\CustomerEntrepriseContext;
 use App\Tenant\EntrepriseContext;
 use App\Tenant\ManagedClientContext;
 use App\Storage\DocumentStorage;
@@ -34,6 +35,7 @@ final class DocumentController extends AbstractController
         DocumentCategoryRepository $categoryRepository,
         ManagedClientContext $managedClientContext,
         EntrepriseContext $entrepriseContext,
+        CustomerEntrepriseContext $customerEntrepriseContext,
     ): Response {
         $user = $this->getUser();
         if (!$user instanceof User) {
@@ -57,6 +59,7 @@ final class DocumentController extends AbstractController
             }
         } elseif ($user->isCustomerActor()) {
             $forcedEntreprise = $entrepriseContext->getCurrentEntreprise();
+            $forcedEntrepriseIds = $customerEntrepriseContext->getForcedEntrepriseIds($user);
         }
 
         $documents = $documentRepository->findAccessibleForUser($user, $forcedEntreprise, $forcedEntrepriseIds, 'fichiers');

@@ -10,8 +10,9 @@
             data-staff-client-switcher
             data-placeholder="Sélectionner une entreprise"
         >
+            <option value="__all__" {{ all_scope ? 'selected' : '' }}>— Toutes les entreprises —</option>
             {% for entreprise in entreprises %}
-                <option value="{{ entreprise.id }}" {{ selected_entreprise and selected_entreprise.id == entreprise.id ? 'selected' : '' }}>
+                <option value="{{ entreprise.id }}" {{ not all_scope and selected_entreprise and selected_entreprise.id == entreprise.id ? 'selected' : '' }}>
                     {{ entreprise.name }}
                 </option>
             {% endfor %}

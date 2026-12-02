@@ -117,16 +117,12 @@
             </div>
             <div class="{{ is_17b_staff_role ? 'hidden' : '' }}" data-admin-user-form-target="accessibleBlock">
                 {{ form_label(form.accessibleEntreprises, null, { label_attr: { class: 'block text-lg font-semibold text-brand mb-2' } }) }}
-                <ul class="my-2 space-y-2 bg-slate-50 px-3 py-3 ring-1 ring-slate-200">
-                    {% for choice in form.accessibleEntreprises %}
-                        <li>
-                            <label class="flex cursor-pointer items-center gap-3 text-base text-slate-800">
-                                {{ form_widget(choice, { attr: { class: 'h-4 w-4 shrink-0 rounded border-slate-400 text-brand-primary focus:ring-brand-primary', disabled: is_17b_staff_role } }) }}
-                                <span>{{ choice.vars.label }}</span>
-                            </label>
-                        </li>
-                    {% endfor %}
-                </ul>
+                <div class="mt-2" data-select2-style="filter">
+                    {{ form_widget(form.accessibleEntreprises, { attr: form.accessibleEntreprises.vars.attr|merge({
+                        class: 'block w-full border border-dark bg-white px-2 py-2 text-sm text-heading focus:outline-none',
+                        disabled: is_17b_staff_role,
+                    }) }) }}
+                </div>
                 {{ form_help(form.accessibleEntreprises) }}
                 {{ adminForm.field_errors(form.accessibleEntreprises) }}
             </div>

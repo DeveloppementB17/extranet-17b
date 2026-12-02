@@ -4,7 +4,9 @@ namespace App\EventSubscriber;
 
 use App\Doctrine\Filter\EntrepriseFilter;
 use App\Entity\User;
+use App\Tenant\CustomerEntrepriseContext;
 use App\Tenant\EntrepriseContext;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -16,6 +18,7 @@ final class EntrepriseFilterSubscriber implements EventSubscriberInterface
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly EntrepriseContext $entrepriseContext,
+        private readonly CustomerEntrepriseContext $customerEntrepriseContext,
         private readonly Security $security,
     ) {
     }
@@ -47,6 +50,23 @@ final class EntrepriseFilterSubscriber implements EventSubscriberInterface
             return;
         }
 
+        if ($user instanceof User && $user->isCustomerActor() && $this->customerEntrepriseContext->isAllScope($user)) {
+            $ids = $user->getCustomerAccessibleEntrepriseIds();
+            if ($ids === []) {
+                $ids = [0];
+            }
+
+            if (!$filters->isEnabled('entreprise')) {
+                $filters->enable('entreprise');
+            }
+
+            /** @var EntrepriseFilter $filter */
+            $filter = $filters->getFilter('entreprise');
+            $filter->setParameterList(EntrepriseFilter::PARAM_IDS_NAME, $ids, Types::INTEGER);
+
+            return;
+        }
+
         $entreprise = $this->entrepriseContext->getCurrentEntreprise();
         if ($entreprise === null || $entreprise->getId() === null) {
             // Pas de contexte tenant (ex: pages publiques, login, fixtures),
@@ -65,4 +85,3 @@ final class EntrepriseFilterSubscriber implements EventSubscriberInterface
         $filters->getFilter('entreprise')->setParameter(EntrepriseFilter::PARAM_NAME, (string) $entreprise->getId());
     }
 }
-

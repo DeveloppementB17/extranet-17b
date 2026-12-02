@@ -51,11 +51,19 @@ final class HomeController extends AbstractController
             }
         }
         if ($user instanceof User && $user->isCustomerActor()) {
-            $selectedClient = $customerEntrepriseContext->getSelectedEntreprise($user);
-            if ($selectedClient instanceof Entreprise && $user->canAccessEntreprise($selectedClient)) {
-                $selectedClientDocumentFolders = $documentRepository->findCategorySummariesByEntreprise($selectedClient);
-                $selectedClientStrategyFolders = $documentRepository->findStrategyFolderSummariesByEntreprise($selectedClient);
-                $selectedClientCredits = $timeCreditRepository->findAccessibleForUser($user, $selectedClient);
+            if ($customerEntrepriseContext->isAllScope($user)) {
+                $selectedClientCredits = $timeCreditRepository->findAccessibleForUser(
+                    $user,
+                    null,
+                    $customerEntrepriseContext->getForcedEntrepriseIds($user),
+                );
+            } else {
+                $selectedClient = $customerEntrepriseContext->getSelectedEntreprise($user);
+                if ($selectedClient instanceof Entreprise && $user->canAccessEntreprise($selectedClient)) {
+                    $selectedClientDocumentFolders = $documentRepository->findCategorySummariesByEntreprise($selectedClient);
+                    $selectedClientStrategyFolders = $documentRepository->findStrategyFolderSummariesByEntreprise($selectedClient);
+                    $selectedClientCredits = $timeCreditRepository->findAccessibleForUser($user, $selectedClient);
+                }
             }
         }
 
