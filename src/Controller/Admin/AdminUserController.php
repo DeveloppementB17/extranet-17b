@@ -238,6 +238,7 @@ final class AdminUserController extends AbstractController
             'client_entreprise_choices' => $clientEntreprises,
             'primary_role_data' => 'ROLE_CUSTOMER_USER',
             'managed_entreprises_data' => [],
+            'accessible_entreprises_data' => [],
             'seo_access_data' => false,
         ]);
         $form->handleRequest($request);
@@ -249,9 +250,13 @@ final class AdminUserController extends AbstractController
             $managedRaw = $form->get('managedEntreprises')->getData();
             /** @var list<Entreprise> $managed */
             $managed = $managedRaw === null ? [] : array_values(iterator_to_array($managedRaw));
+            /** @var iterable<Entreprise>|null $accessibleRaw */
+            $accessibleRaw = $form->get('accessibleEntreprises')->getData();
+            /** @var list<Entreprise> $accessible */
+            $accessible = $accessibleRaw === null ? [] : array_values(iterator_to_array($accessibleRaw));
             $seoAccess = (bool) $form->get('seoAccess')->getData();
 
-            $err = $this->validateRoleEntreprise($user, $primaryRole, $managed);
+            $err = $this->validateRoleEntreprise($user, $primaryRole, $managed, $accessible);
             if ($err !== null) {
                 $this->addFlash('error', $err);
 
@@ -273,7 +278,7 @@ final class AdminUserController extends AbstractController
                 return $this->renderUserForm($form, 'Nouvel utilisateur', $entrepriseRepository);
             }
 
-            $this->applyRoleAndManaged($user, $primaryRole, $managed, $seoAccess);
+            $this->applyRoleAndManaged($user, $primaryRole, $managed, $seoAccess, $accessible);
             $user->setPassword($passwordHasher->hashPassword($user, $plain));
 
             $entityManager->persist($user);
@@ -308,6 +313,7 @@ final class AdminUserController extends AbstractController
             'client_entreprise_choices' => $entrepriseRepository->findNonAgencyOrdered(),
             'primary_role_data' => $user->getPrimaryStoredRole(),
             'managed_entreprises_data' => $user->getManagedEntreprises()->toArray(),
+            'accessible_entreprises_data' => $user->getAccessibleEntreprises()->toArray(),
             'seo_access_data' => $user->is17bSeo(),
         ]);
         $form->handleRequest($request);
@@ -319,9 +325,13 @@ final class AdminUserController extends AbstractController
             $managedRaw = $form->get('managedEntreprises')->getData();
             /** @var list<Entreprise> $managed */
             $managed = $managedRaw === null ? [] : array_values(iterator_to_array($managedRaw));
+            /** @var iterable<Entreprise>|null $accessibleRaw */
+            $accessibleRaw = $form->get('accessibleEntreprises')->getData();
+            /** @var list<Entreprise> $accessible */
+            $accessible = $accessibleRaw === null ? [] : array_values(iterator_to_array($accessibleRaw));
             $seoAccess = (bool) $form->get('seoAccess')->getData();
 
-            $err = $this->validateRoleEntreprise($user, $primaryRole, $managed);
+            $err = $this->validateRoleEntreprise($user, $primaryRole, $managed, $accessible);
             if ($err !== null) {
                 $this->addFlash('error', $err);
 
@@ -343,7 +353,7 @@ final class AdminUserController extends AbstractController
                 return $this->renderUserForm($form, 'Modifier l’utilisateur', $entrepriseRepository, $user);
             }
 
-            $this->applyRoleAndManaged($user, $primaryRole, $managed, $seoAccess);
+            $this->applyRoleAndManaged($user, $primaryRole, $managed, $seoAccess, $accessible);
             if ($plain !== '') {
                 $user->setPassword($passwordHasher->hashPassword($user, $plain));
             }
@@ -440,8 +450,9 @@ final class AdminUserController extends AbstractController
 
     /**
      * @param list<Entreprise> $managed
+     * @param list<Entreprise> $accessible
      */
-    private function validateRoleEntreprise(User $user, string $primaryRole, array $managed): ?string
+    private function validateRoleEntreprise(User $user, string $primaryRole, array $managed, array $accessible = []): ?string
     {
         if (!\in_array($primaryRole, User::assignableRoleValues(), true)) {
             return 'Rôle invalide.';
@@ -466,6 +477,18 @@ final class AdminUserController extends AbstractController
             foreach ($managed as $e) {
                 if ($e->isAgency()) {
                     return 'Les entreprises gérées doivent être des entreprises clientes.';
+                }
+            }
+        }
+
+        if ($primaryRole === 'ROLE_CUSTOMER_ADMIN' || $primaryRole === 'ROLE_CUSTOMER_USER') {
+            $primaryId = $entreprise->getId();
+            foreach ($accessible as $e) {
+                if ($e->isAgency()) {
+                    return 'Les entreprises supplémentaires doivent être des entreprises clientes.';
+                }
+                if ($primaryId !== null && $e->getId() === $primaryId) {
+                    return 'L’entreprise de rattachement est déjà accessible : ne pas la cocher dans les supplémentaires.';
                 }
             }
         }
@@ -508,18 +531,37 @@ final class AdminUserController extends AbstractController
 
     /**
      * @param list<Entreprise> $managed
+     * @param list<Entreprise> $accessible
      */
-    private function applyRoleAndManaged(User $user, string $primaryRole, array $managed, bool $seoAccess = false): void
-    {
+    private function applyRoleAndManaged(
+        User $user,
+        string $primaryRole,
+        array $managed,
+        bool $seoAccess = false,
+        array $accessible = [],
+    ): void {
         $roles = [$primaryRole];
         if ($seoAccess && ($primaryRole === 'ROLE_17B_ADMIN' || $primaryRole === 'ROLE_17B_USER')) {
             $roles[] = 'ROLE_17B_SEO';
         }
         $user->setRoles($roles);
         $user->clearManagedEntreprises();
+        $user->clearAccessibleEntreprises();
         if ($primaryRole === 'ROLE_17B_USER' || $primaryRole === 'ROLE_17B_ADMIN') {
             foreach ($managed as $entreprise) {
                 $user->addManagedEntreprise($entreprise);
+            }
+        }
+        if ($primaryRole === 'ROLE_CUSTOMER_ADMIN' || $primaryRole === 'ROLE_CUSTOMER_USER') {
+            $primaryId = $user->getEntreprise()?->getId();
+            foreach ($accessible as $entreprise) {
+                if ($entreprise->isAgency()) {
+                    continue;
+                }
+                if ($primaryId !== null && $entreprise->getId() === $primaryId) {
+                    continue;
+                }
+                $user->addAccessibleEntreprise($entreprise);
             }
         }
     }

@@ -61,11 +61,7 @@ final class DocumentVoter extends Voter
         }
 
         if ($user->isCustomerActor()) {
-            $entreprise = $user->getEntreprise();
-
-            return $entreprise !== null
-                && !$entreprise->isAgency()
-                && $entreprise->getId() === $docEntreprise->getId();
+            return $user->canAccessEntreprise($docEntreprise);
         }
 
         return false;

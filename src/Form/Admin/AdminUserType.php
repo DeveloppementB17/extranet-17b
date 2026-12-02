@@ -86,6 +86,19 @@ final class AdminUserType extends AbstractType
             'choice_label' => 'name',
         ]);
 
+        $builder->add('accessibleEntreprises', EntityType::class, [
+            'mapped' => false,
+            'class' => Entreprise::class,
+            'choices' => $options['client_entreprise_choices'],
+            'multiple' => true,
+            'expanded' => true,
+            'required' => false,
+            'data' => $options['accessible_entreprises_data'],
+            'label' => 'Entreprises supplémentaires accessibles',
+            'help' => 'Comptes clients uniquement : en plus de l’entreprise de rattachement. Le client pourra basculer entre ces entreprises.',
+            'choice_label' => 'name',
+        ]);
+
         $builder->add('seoAccess', CheckboxType::class, [
             'mapped' => false,
             'required' => false,
@@ -134,12 +147,14 @@ final class AdminUserType extends AbstractType
             'client_entreprise_choices' => [],
             'primary_role_data' => 'ROLE_CUSTOMER_USER',
             'managed_entreprises_data' => [],
+            'accessible_entreprises_data' => [],
             'seo_access_data' => false,
         ]);
         $resolver->setAllowedTypes('entreprise_choices', 'array');
         $resolver->setAllowedTypes('client_entreprise_choices', 'array');
         $resolver->setAllowedTypes('primary_role_data', 'string');
         $resolver->setAllowedTypes('managed_entreprises_data', 'array');
+        $resolver->setAllowedTypes('accessible_entreprises_data', 'array');
         $resolver->setAllowedTypes('seo_access_data', 'bool');
     }
 }

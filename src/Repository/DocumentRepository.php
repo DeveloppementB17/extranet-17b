@@ -82,9 +82,8 @@ class DocumentRepository extends ServiceEntityRepository
         }
 
         if ($user->isCustomerActor()) {
-            $entreprise = $user->getEntreprise();
-            $eid = $entreprise?->getId();
-            if ($eid === null) {
+            $entreprise = $forcedEntreprise ?? $user->getEntreprise();
+            if (!$entreprise instanceof Entreprise || !$user->canAccessEntreprise($entreprise)) {
                 return [];
             }
 

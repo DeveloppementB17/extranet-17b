@@ -1,0 +1,20 @@
+<form method="post" action="{{ path('customer_entreprise_activate_switcher') }}" class="w-full">
+    <input type="hidden" name="_token" value="{{ csrf_token('activate_customer_entreprise_switcher') }}">
+    <input type="hidden" name="return_to" value="{{ return_to }}">
+    <label class="sr-only" for="customer-entreprise-switcher">Entreprise active</label>
+    <div class="w-full min-w-0" data-select2-style="filter">
+        <select
+            id="customer-entreprise-switcher"
+            name="entreprise_id"
+            class="w-full border border-dark bg-white px-2 py-2 text-sm text-slate-900"
+            data-staff-client-switcher
+            data-placeholder="Sélectionner une entreprise"
+        >
+            {% for entreprise in entreprises %}
+                <option value="{{ entreprise.id }}" {{ selected_entreprise and selected_entreprise.id == entreprise.id ? 'selected' : '' }}>
+                    {{ entreprise.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+</form>

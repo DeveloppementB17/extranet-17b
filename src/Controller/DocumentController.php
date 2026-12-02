@@ -12,6 +12,7 @@ use App\Repository\DocumentCategoryRepository;
 use App\Repository\DocumentRepository;
 use App\Repository\EntrepriseRepository;
 use App\Security\Voter\DocumentVoter;
+use App\Tenant\EntrepriseContext;
 use App\Tenant\ManagedClientContext;
 use App\Storage\DocumentStorage;
 use Doctrine\ORM\EntityManagerInterface;
@@ -32,6 +33,7 @@ final class DocumentController extends AbstractController
         DocumentRepository $documentRepository,
         DocumentCategoryRepository $categoryRepository,
         ManagedClientContext $managedClientContext,
+        EntrepriseContext $entrepriseContext,
     ): Response {
         $user = $this->getUser();
         if (!$user instanceof User) {
@@ -53,6 +55,8 @@ final class DocumentController extends AbstractController
 
                 return $this->redirectToRoute('app_account');
             }
+        } elseif ($user->isCustomerActor()) {
+            $forcedEntreprise = $entrepriseContext->getCurrentEntreprise();
         }
 
         $documents = $documentRepository->findAccessibleForUser($user, $forcedEntreprise, $forcedEntrepriseIds, 'fichiers');

@@ -76,6 +76,8 @@
                             {% if app.user %}
                                 {% if is_granted('ROLE_17B_ADMIN') or is_granted('ROLE_17B_USER') %}
                                     {{ render(path('header_staff_client_switcher', { return_to: app.request.requestUri })) }}
+                                {% elseif is_granted('ROLE_CUSTOMER_ADMIN') or is_granted('ROLE_CUSTOMER_USER') %}
+                                    {{ render(path('header_customer_entreprise_switcher', { return_to: app.request.requestUri })) }}
                                 {% endif %}
                                 {% if is_granted('ROLE_17B_ADMIN') %}
                                     <a href="{{ path('admin_dashboard') }}"

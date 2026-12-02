@@ -115,6 +115,21 @@
                 {{ form_help(form.managedEntreprises) }}
                 {{ adminForm.field_errors(form.managedEntreprises) }}
             </div>
+            <div class="{{ is_17b_staff_role ? 'hidden' : '' }}" data-admin-user-form-target="accessibleBlock">
+                {{ form_label(form.accessibleEntreprises, null, { label_attr: { class: 'block text-lg font-semibold text-brand mb-2' } }) }}
+                <ul class="my-2 space-y-2 bg-slate-50 px-3 py-3 ring-1 ring-slate-200">
+                    {% for choice in form.accessibleEntreprises %}
+                        <li>
+                            <label class="flex cursor-pointer items-center gap-3 text-base text-slate-800">
+                                {{ form_widget(choice, { attr: { class: 'h-4 w-4 shrink-0 rounded border-slate-400 text-brand-primary focus:ring-brand-primary', disabled: is_17b_staff_role } }) }}
+                                <span>{{ choice.vars.label }}</span>
+                            </label>
+                        </li>
+                    {% endfor %}
+                </ul>
+                {{ form_help(form.accessibleEntreprises) }}
+                {{ adminForm.field_errors(form.accessibleEntreprises) }}
+            </div>
             <div class="relative z-0 w-full group">
                 {{ form_widget(form.plainPassword.first, { attr: { class: 'block pt-2.5 pb-1 px-0 w-full text-lg text-heading bg-transparent border-0 border-slate-600 border-b border-default-medium appearance-none focus:outline-none focus:ring-0 peer', placeholder: ' ' } }) }}
                 {{ form_label(form.plainPassword.first, null, { label_attr: { class: 'absolute text-lg font-semibold text-brand duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:bg-black peer-focus:text-white peer-focus:px-2 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto' } }) }}

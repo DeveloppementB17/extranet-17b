@@ -73,9 +73,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\JoinTable(name: 'user_managed_entreprise')]
     private Collection $managedEntreprises;
 
+    /**
+     * Entreprises clientes supplémentaires accessibles (comptes ROLE_CUSTOMER_*).
+     * L’entreprise de rattachement (`entreprise`) reste toujours accessible.
+     *
+     * @var Collection<int, Entreprise>
+     */
+    #[ORM\ManyToMany(targetEntity: Entreprise::class)]
+    #[ORM\JoinTable(name: 'user_accessible_entreprise')]
+    private Collection $accessibleEntreprises;
+
     public function __construct()
     {
         $this->managedEntreprises = new ArrayCollection();
+        $this->accessibleEntreprises = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -296,6 +307,86 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         return \in_array($id, $this->getManagedEntrepriseIds(), true);
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function getAccessibleEntrepriseIds(): array
+    {
+        $ids = [];
+        foreach ($this->accessibleEntreprises as $entreprise) {
+            $id = $entreprise->getId();
+            if ($id !== null) {
+                $ids[] = $id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * IDs accessibles pour un compte client : rattachement + supplémentaires.
+     *
+     * @return list<int>
+     */
+    public function getCustomerAccessibleEntrepriseIds(): array
+    {
+        $ids = $this->getAccessibleEntrepriseIds();
+        $primaryId = $this->entreprise?->getId();
+        if ($primaryId !== null && !\in_array($primaryId, $ids, true)) {
+            array_unshift($ids, $primaryId);
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * @return Collection<int, Entreprise>
+     */
+    public function getAccessibleEntreprises(): Collection
+    {
+        return $this->accessibleEntreprises;
+    }
+
+    public function addAccessibleEntreprise(Entreprise $entreprise): self
+    {
+        if (!$this->accessibleEntreprises->contains($entreprise)) {
+            $this->accessibleEntreprises->add($entreprise);
+        }
+
+        return $this;
+    }
+
+    public function removeAccessibleEntreprise(Entreprise $entreprise): self
+    {
+        $this->accessibleEntreprises->removeElement($entreprise);
+
+        return $this;
+    }
+
+    public function clearAccessibleEntreprises(): self
+    {
+        $this->accessibleEntreprises->clear();
+
+        return $this;
+    }
+
+    /**
+     * Accès client à une entreprise (rattachement principal ou liste supplémentaire).
+     */
+    public function canAccessEntreprise(Entreprise $entreprise): bool
+    {
+        if (!$this->isCustomerActor() || $entreprise->isAgency()) {
+            return false;
+        }
+
+        $id = $entreprise->getId();
+        if ($id === null) {
+            return false;
+        }
+
+        return \in_array($id, $this->getCustomerAccessibleEntrepriseIds(), true);
     }
 
     public function getPassword(): string

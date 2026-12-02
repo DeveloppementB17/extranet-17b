@@ -6,6 +6,7 @@ namespace App\Twig;
 
 use App\Entity\Entreprise;
 use App\Entity\User;
+use App\Tenant\CustomerEntrepriseContext;
 use App\Tenant\ManagedClientContext;
 use Symfony\Bundle\SecurityBundle\Security;
 use Twig\Extension\AbstractExtension;
@@ -15,6 +16,7 @@ final class ManagedClientExtension extends AbstractExtension
 {
     public function __construct(
         private readonly ManagedClientContext $managedClientContext,
+        private readonly CustomerEntrepriseContext $customerEntrepriseContext,
         private readonly Security $security,
     ) {
     }
@@ -24,6 +26,7 @@ final class ManagedClientExtension extends AbstractExtension
         return [
             new TwigFunction('managed_selected_client', $this->getManagedSelectedClient(...)),
             new TwigFunction('staff_client_view_enabled', $this->isStaffClientViewEnabled(...)),
+            new TwigFunction('customer_selected_entreprise', $this->getCustomerSelectedEntreprise(...)),
         ];
     }
 
@@ -45,5 +48,15 @@ final class ManagedClientExtension extends AbstractExtension
         }
 
         return $this->managedClientContext->isClientViewEnabled($user);
+    }
+
+    public function getCustomerSelectedEntreprise(): ?Entreprise
+    {
+        $user = $this->security->getUser();
+        if (!$user instanceof User || !$user->isCustomerActor()) {
+            return null;
+        }
+
+        return $this->customerEntrepriseContext->getSelectedEntreprise($user);
     }
 }

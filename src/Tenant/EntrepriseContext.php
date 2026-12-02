@@ -9,13 +9,14 @@ use Symfony\Bundle\SecurityBundle\Security;
 /**
  * Source unique de vérité pour l'entreprise "courante".
  *
- * Pour l'instant, on la déduit de l'utilisateur connecté.
- * Plus tard, on pourra l'étendre (sous-domaine, sélection, etc.).
+ * - Compte client : entreprise sélectionnée en session (sinon rattachement principal).
+ * - Staff 17b : entreprise de rattachement (agence) ; le client actif passe par ManagedClientContext.
  */
 final class EntrepriseContext
 {
     public function __construct(
         private readonly Security $security,
+        private readonly CustomerEntrepriseContext $customerEntrepriseContext,
     ) {
     }
 
@@ -26,7 +27,10 @@ final class EntrepriseContext
             return null;
         }
 
+        if ($user->isCustomerActor()) {
+            return $this->customerEntrepriseContext->getSelectedEntreprise($user);
+        }
+
         return $user->getEntreprise();
     }
 }
-

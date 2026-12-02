@@ -242,4 +242,44 @@ final class DocumentTenantAndClientTest extends DocumentWebTestCase
 
         self::assertResponseIsSuccessful();
     }
+
+    public function testMultiEntrepriseCustomerCanSwitchAndSeeOtherCompanyDocuments(): void
+    {
+        $browser = static::createClient();
+
+        $em = static::getContainer()->get('doctrine')->getManager();
+        $clientNord = $em->getRepository(User::class)->findOneBy(['email' => 'admin-nord@clients.test']);
+        $sud = $em->getRepository(Entreprise::class)->findOneBy(['slug' => 'demo-sud']);
+        self::assertNotNull($clientNord);
+        self::assertNotNull($sud);
+
+        $clientNord->addAccessibleEntreprise($sud);
+        $em->flush();
+
+        $browser->loginUser($clientNord);
+
+        $browser->request('GET', '/documents');
+        self::assertResponseIsSuccessful();
+        $htmlNord = (string) $browser->getResponse()->getContent();
+        self::assertStringContainsString('NOTE-NORD-1', $htmlNord);
+        self::assertStringNotContainsString('DOC-SUD-A-001', $htmlNord);
+
+        $crawler = $browser->request('GET', '/');
+        $tokenInput = $crawler->filter('form[action="/customer/entreprise/activate"] input[name="_token"]');
+        self::assertGreaterThan(0, $tokenInput->count());
+        $token = $tokenInput->attr('value');
+        self::assertNotFalse($token);
+
+        $browser->request('POST', '/customer/entreprise/activate', [
+            '_token' => $token,
+            'entreprise_id' => (string) $sud->getId(),
+        ]);
+        self::assertResponseRedirects('/');
+
+        $browser->request('GET', '/documents');
+        self::assertResponseIsSuccessful();
+        $htmlSud = (string) $browser->getResponse()->getContent();
+        self::assertStringContainsString('DOC-SUD-A-001', $htmlSud);
+        self::assertStringNotContainsString('NOTE-NORD-1', $htmlSud);
+    }
 }

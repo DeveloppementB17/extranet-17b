@@ -51,6 +51,10 @@
                 <div class="mb-6 [&_select]:max-w-full [&_select]:text-xs [&_span]:text-xs" data-tour="client-switcher">
                     {{ render(path('header_staff_client_switcher', { return_to: app.request.requestUri })) }}
                 </div>
+            {% elseif is_granted('ROLE_CUSTOMER_ADMIN') or is_granted('ROLE_CUSTOMER_USER') %}
+                <div class="mb-6 [&_select]:max-w-full [&_select]:text-xs [&_span]:text-xs" data-tour="client-switcher">
+                    {{ render(path('header_customer_entreprise_switcher', { return_to: app.request.requestUri })) }}
+                </div>
             {% endif %}
 
             {% if staff_client_view_enabled() and sidebarActiveClient %}

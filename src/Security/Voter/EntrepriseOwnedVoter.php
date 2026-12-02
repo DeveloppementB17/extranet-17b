@@ -54,11 +54,7 @@ final class EntrepriseOwnedVoter extends Voter
         }
 
         if ($user->isCustomerActor()) {
-            $entreprise = $user->getEntreprise();
-
-            return $entreprise !== null
-                && !$entreprise->isAgency()
-                && $entreprise->getId() === $subjectEntreprise->getId();
+            return $user->canAccessEntreprise($subjectEntreprise);
         }
 
         return false;

@@ -7,6 +7,7 @@ use App\Entity\User;
 use App\Repository\DocumentRepository;
 use App\Repository\EntrepriseRepository;
 use App\Repository\TimeCreditRepository;
+use App\Tenant\CustomerEntrepriseContext;
 use App\Tenant\ManagedClientContext;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -23,6 +24,7 @@ final class HomeController extends AbstractController
         DocumentRepository $documentRepository,
         TimeCreditRepository $timeCreditRepository,
         ManagedClientContext $managedClientContext,
+        CustomerEntrepriseContext $customerEntrepriseContext,
     ): Response
     {
         $user = $this->getUser();
@@ -49,8 +51,8 @@ final class HomeController extends AbstractController
             }
         }
         if ($user instanceof User && $user->isCustomerActor()) {
-            $selectedClient = $user->getEntreprise();
-            if ($selectedClient instanceof Entreprise && !$selectedClient->isAgency()) {
+            $selectedClient = $customerEntrepriseContext->getSelectedEntreprise($user);
+            if ($selectedClient instanceof Entreprise && $user->canAccessEntreprise($selectedClient)) {
                 $selectedClientDocumentFolders = $documentRepository->findCategorySummariesByEntreprise($selectedClient);
                 $selectedClientStrategyFolders = $documentRepository->findStrategyFolderSummariesByEntreprise($selectedClient);
                 $selectedClientCredits = $timeCreditRepository->findAccessibleForUser($user, $selectedClient);

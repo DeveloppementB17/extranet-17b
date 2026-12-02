@@ -74,9 +74,8 @@ class TimeCreditRepository extends ServiceEntityRepository
         }
 
         if ($user->isCustomerActor()) {
-            $entreprise = $user->getEntreprise();
-            $eid = $entreprise?->getId();
-            if ($eid === null || $entreprise->isAgency()) {
+            $entreprise = $forcedEntreprise ?? $user->getEntreprise();
+            if (!$entreprise instanceof Entreprise || !$user->canAccessEntreprise($entreprise)) {
                 return [];
             }
 

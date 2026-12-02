@@ -57,8 +57,7 @@ final class TimeCreditVoter extends Voter
         }
 
         if ($user->isCustomerActor()) {
-            $entreprise = $user->getEntreprise();
-            if ($entreprise === null || $entreprise->isAgency() || $entreprise->getId() !== $creditEntreprise->getId()) {
+            if (!$user->canAccessEntreprise($creditEntreprise)) {
                 return false;
             }
 
