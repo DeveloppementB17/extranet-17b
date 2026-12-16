@@ -110,7 +110,7 @@ final class AdminUserType extends AbstractType
             'required' => false,
             'data' => $options['seo_access_data'],
             'label' => 'Accès au module Suivi SEO',
-            'help' => 'Ajoute le droit ROLE_17B_SEO (cumulable avec le rôle 17b). Le module reste masqué en production.',
+            'help' => 'Ajoute le droit ROLE_17B_SEO (cumulable avec le rôle 17b).',
         ]);
 
         $pwdConstraintsFirst = $options['require_password']
