@@ -124,6 +124,25 @@ php bin/console doctrine:migrations:migrate --no-interaction --env=prod
 - Activer pendant la recette : `RECETTE_ENABLED=1` dans `.env.local` (voir `config/recette/README.md`)
 - **Après recettage** : `RECETTE_ENABLED=0` puis `php bin/console cache:clear --env=prod` (les URLs `/recette` répondent 404, sans redeploy de code)
 
+## Contrôle clé API Brevo (recommandé)
+
+Si `MAILER_DSN` est en `brevo+api://…` et `MAILER_PHP_MAIL=0`, planifier une vérification quotidienne :
+
+```bash
+php bin/console app:brevo:check-api-key --env=prod
+```
+
+- Exit code ≠ 0 si la clé est inactive/expirée (utile pour le monitoring).
+- Les admins `ROLE_17B_ADMIN` reçoivent un email (via `mail()` PHP, indépendant de Brevo) à la première détection.
+- Un bandeau s’affiche aussi dans l’extranet pour les admins.
+- En cas d’échec d’auth Brevo à l’envoi, l’extranet tente un repli automatique via `mail()` PHP.
+
+Exemple cron OVH (1×/jour à 7h) :
+
+```cron
+0 7 * * * cd $HOME && /usr/local/php8.5/bin/php bin/console app:brevo:check-api-key --env=prod >> $HOME/logs/brevo-check.log 2>&1
+```
+
 ## Checklist rapide
 
 - `.htaccess` présent **à la racine** (pas seulement dans `public/`)
@@ -133,4 +152,5 @@ php bin/console doctrine:migrations:migrate --no-interaction --env=prod
 - `var/` et `storage/` writable
 - `storage/uploads` **hors web**
 - migrations appliquées
+- cron `app:brevo:check-api-key` actif si emails via Brevo API
 

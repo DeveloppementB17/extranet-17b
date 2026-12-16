@@ -13,6 +13,7 @@ use App\Repository\EntrepriseRepository;
 use App\Repository\TimeCreditCategoryRepository;
 use App\Repository\TimeCreditMovementRepository;
 use App\Repository\TimeCreditRepository;
+use App\Alert\TimeCreditUsageAlertService;
 use App\Service\DurationFormatter;
 use App\Service\TimeCreditBalanceRecalculator;
 use App\Security\Voter\TimeCreditMovementVoter;
@@ -33,6 +34,7 @@ final class TimeCreditController extends AbstractController
 {
     public function __construct(
         private readonly DurationFormatter $durationFormatter,
+        private readonly TimeCreditUsageAlertService $timeCreditUsageAlertService,
     ) {
     }
 
@@ -115,14 +117,14 @@ final class TimeCreditController extends AbstractController
         $search = '';
         $categoryFilter = 0;
         $statusFilter = 'all';
-        $sort = 'created_at';
+        $sort = 'remaining';
         $direction = 'desc';
         if ($isAdminListView) {
-            $sort = (string) $request->query->get('sort', 'created_at');
+            $sort = (string) $request->query->get('sort', 'remaining');
             $direction = strtolower((string) $request->query->get('dir', 'desc')) === 'asc' ? 'asc' : 'desc';
-            $allowedSorts = ['created_at', 'title', 'entreprise', 'category', 'remaining'];
+            $allowedSorts = ['created_at', 'title', 'entreprise', 'category', 'dossier', 'total', 'remaining', 'status'];
             if (!\in_array($sort, $allowedSorts, true)) {
-                $sort = 'created_at';
+                $sort = 'remaining';
             }
 
             if ($showListFilters) {
@@ -182,13 +184,29 @@ final class TimeCreditController extends AbstractController
             }
 
             usort($credits, static function (TimeCredit $left, TimeCredit $right) use ($sort, $direction): int {
+                // Ouverts (non archivés) toujours en tête, sauf tri explicite sur le statut.
+                if ($sort !== 'status') {
+                    $archivedCmp = ((int) $left->isArchived()) <=> ((int) $right->isArchived());
+                    if ($archivedCmp !== 0) {
+                        return $archivedCmp;
+                    }
+                }
+
                 $result = match ($sort) {
                     'title' => strcasecmp($left->getTitle(), $right->getTitle()),
                     'entreprise' => strcasecmp((string) $left->getEntreprise()?->getName(), (string) $right->getEntreprise()?->getName()),
                     'category' => strcasecmp((string) $left->getCategory()?->getName(), (string) $right->getCategory()?->getName()),
+                    'dossier' => strcasecmp((string) $left->getDossierNumber(), (string) $right->getDossierNumber()),
+                    'total' => $left->getTotalMinutes() <=> $right->getTotalMinutes(),
                     'remaining' => $left->getRemainingMinutes() <=> $right->getRemainingMinutes(),
+                    'status' => ((int) $left->isArchived()) <=> ((int) $right->isArchived()),
                     default => $left->getCreatedAt() <=> $right->getCreatedAt(),
                 };
+
+                if ($result === 0 && $sort !== 'remaining') {
+                    // À égalité : plus de temps restant d'abord.
+                    return $right->getRemainingMinutes() <=> $left->getRemainingMinutes();
+                }
 
                 return $direction === 'asc' ? $result : -$result;
             });
@@ -202,7 +220,7 @@ final class TimeCreditController extends AbstractController
             'filter_entreprise' => $showListFilters ? $filterEntrepriseRaw : '',
             'filter_category' => $showListFilters ? $categoryFilter : 0,
             'filter_status' => $showListFilters ? $statusFilter : 'all',
-            'sort_field' => $isAdminListView ? $sort : 'created_at',
+            'sort_field' => $isAdminListView ? $sort : 'remaining',
             'sort_direction' => $isAdminListView ? $direction : 'desc',
             'available_entreprises' => $availableEntreprises,
             'preferred_entreprises' => $preferredEntreprises,
@@ -507,6 +525,7 @@ final class TimeCreditController extends AbstractController
             }
 
             $entityManager->flush();
+            $this->timeCreditUsageAlertService->evaluateAfterBalanceChange($credit);
             $this->addFlash('success', 'Le crédit temps a bien été mis à jour.');
 
             return $this->redirectToRoute('time_credit_show', ['id' => $credit->getId()]);
@@ -712,6 +731,7 @@ final class TimeCreditController extends AbstractController
         $entityManager->flush();
         $balanceRecalculator->recalculate($credit);
         $entityManager->flush();
+        $this->timeCreditUsageAlertService->evaluateAfterBalanceChange($credit);
 
         $this->addFlash('success', 'Ligne d’historique supprimée. Total et solde ont été recalculés.');
 
@@ -741,6 +761,7 @@ final class TimeCreditController extends AbstractController
         $credit->setArchived($credit->getRemainingMinutes() <= 0);
         $entityManager->remove($movement);
         $entityManager->flush();
+        $this->timeCreditUsageAlertService->evaluateAfterBalanceChange($credit);
 
         $this->addFlash('success', 'Intervention supprimée.');
 
@@ -974,6 +995,7 @@ final class TimeCreditController extends AbstractController
         }
         $credit->addMovement($movement);
         $entityManager->flush();
+        $this->timeCreditUsageAlertService->evaluateAfterBalanceChange($credit);
 
         return null;
     }
@@ -1012,6 +1034,7 @@ final class TimeCreditController extends AbstractController
 
         $credit->setArchived($credit->getRemainingMinutes() <= 0);
         $entityManager->flush();
+        $this->timeCreditUsageAlertService->evaluateAfterBalanceChange($credit);
 
         return null;
     }

@@ -62,6 +62,57 @@
             {% endfor %}
         </div>
 
+        {% set brevoHealth = brevo_api_health() %}
+        {% if brevoHealth and brevoHealth.shouldShowAdminBanner %}
+            {% set isBrevoAuthError = brevoHealth.authError %}
+            <div
+                class="w-full border-b px-4 py-3 text-sm {{ isBrevoAuthError ? 'border-red-200 bg-red-50 text-red-900' : 'border-amber-200 bg-amber-50 text-amber-950' }}"
+                role="alert"
+            >
+                <div class="mx-auto flex max-w-8xl items-start gap-3">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 13V8m0 8h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                    </svg>
+                    <div class="min-w-0 flex-1">
+                        {% if isBrevoAuthError %}
+                            <p class="font-semibold">Clé API Brevo inactive ou expirée</p>
+                            <p class="mt-0.5">Les emails de l’extranet peuvent échouer côté Brevo ; un repli automatique via <code class="text-xs">mail()</code> PHP est tenté. Mettez à jour <code class="text-xs">MAILER_DSN</code> dans <code class="text-xs">.env.local</code>.</p>
+                        {% else %}
+                            <p class="font-semibold">API Brevo injoignable</p>
+                            <p class="mt-0.5">Impossible de joindre <code class="text-xs">api.brevo.com</code> (réseau / pare-feu). Ce n’est pas forcément une clé invalide.{{ brevoHealth.detail ? ' Détail : ' ~ brevoHealth.detail : '' }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if showDashboardShell %}
+            {% for alertBanner in entreprise_alert_banners() %}
+                {% set isDanger = alertBanner.severity == 'danger' %}
+                <div
+                    class="w-full border-b px-4 py-3 text-sm {{ isDanger ? 'border-red-200 bg-red-50 text-red-900' : 'border-amber-200 bg-amber-50 text-amber-950' }}"
+                    role="alert"
+                    data-entreprise-alert="{{ alertBanner.type }}"
+                >
+                    <div class="mx-auto flex max-w-8xl items-start gap-3">
+                        <svg class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 13V8m0 8h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                        </svg>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-semibold">{{ alertBanner.title }}</p>
+                            <p class="mt-0.5">{{ alertBanner.message }}</p>
+                        </div>
+                        {% if alertBanner.actionUrl %}
+                            <a
+                                href="{{ alertBanner.actionUrl }}"
+                                class="shrink-0 font-semibold underline underline-offset-2 hover:no-underline"
+                            >{{ alertBanner.actionLabel|default('Voir') }}</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+
         {% block header %}
             {% if not showDashboardShell %}
                 {% set currentRoute = routeName %}

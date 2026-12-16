@@ -2,12 +2,15 @@
 
 namespace App\Controller\Admin;
 
+use App\Alert\AlertType;
 use App\Entity\Document;
 use App\Entity\Entreprise;
+use App\Entity\EntrepriseAlertConfig;
 use App\Entity\TimeCredit;
 use App\Entity\User;
 use App\Entreprise\EntrepriseSlugGenerator;
 use App\Form\Admin\AdminEntrepriseType;
+use App\Repository\EntrepriseAlertConfigRepository;
 use App\Repository\EntrepriseRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -118,13 +121,29 @@ final class AdminEntrepriseController extends AbstractController
         Request $request,
         Entreprise $entreprise,
         EntrepriseRepository $entrepriseRepository,
+        EntrepriseAlertConfigRepository $alertConfigRepository,
         EntityManagerInterface $entityManager,
     ): Response {
-        $form = $this->createForm(AdminEntrepriseType::class, $entreprise);
+        $alertConfig = null;
+        $formOptions = [];
+        if (!$entreprise->isAgency()) {
+            $alertConfig = $alertConfigRepository->getOrCreate($entreprise, AlertType::TIME_CREDIT_USAGE);
+            $formOptions = [
+                'with_alerts' => true,
+                'time_credit_usage_alert' => $alertConfig,
+            ];
+        }
+
+        $form = $this->createForm(AdminEntrepriseType::class, $entreprise, $formOptions);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid() && !$this->addDuplicateNameErrorIfNeeded($entreprise, $entrepriseRepository, $form)) {
             $entreprise->setName(trim($entreprise->getName()));
+            if ($alertConfig instanceof EntrepriseAlertConfig && $form->has('timeCreditUsageAlert')) {
+                /** @var EntrepriseAlertConfig $submittedAlert */
+                $submittedAlert = $form->get('timeCreditUsageAlert')->getData();
+                $entityManager->persist($submittedAlert);
+            }
             try {
                 $entityManager->flush();
             } catch (UniqueConstraintViolationException) {

@@ -19,7 +19,7 @@
     </p>
 
     <div class="mx-auto max-w-6xl ">
-    <div class="panel border-2 border-black mx-auto max-w-lg px-8 py-8">
+    <div class="panel border-2 border-black mx-auto max-w-2xl px-8 py-8">
         <h1 class="text-3xl font-extrabold text-brand">{{ title }}</h1>
 
         {% set entreprise = form.vars.value %}
@@ -58,6 +58,48 @@
             {% else %}
                 <p class="text-sm text-slate-600">L’identifiant technique (slug) sera généré automatiquement à partir du nom.</p>
             {% endif %}
+
+            {% if form.timeCreditUsageAlert is defined %}
+                {% set alertForm = form.timeCreditUsageAlert %}
+                <fieldset class="space-y-5 border-t border-slate-200 pt-8">
+                    <legend class="text-xl font-extrabold text-brand">Alertes</legend>
+                    <p class="text-sm text-slate-600">Réservé aux administrateurs 17b. D’autres types d’alertes pourront être ajoutés plus tard (ex. nouveau document).</p>
+
+                    <div class="rounded border border-slate-200 bg-slate-50/80 px-5 py-5 space-y-5">
+                        <h2 class="text-base font-bold text-brand">Utilisation des crédits temps</h2>
+
+                        <div class="space-y-1">
+                            <label class="inline-flex items-center gap-2 text-sm font-semibold text-brand">
+                                {{ form_widget(alertForm.enabled) }}
+                                {{ form_label(alertForm.enabled, null, { label_attr: { class: 'font-semibold text-brand' } }) }}
+                            </label>
+                            {% if alertForm.enabled.vars.help %}
+                                <p class="text-sm text-slate-600">{{ alertForm.enabled.vars.help }}</p>
+                            {% endif %}
+                            {{ adminForm.field_errors(alertForm.enabled) }}
+                        </div>
+
+                        <div class="space-y-1">
+                            {{ form_label(alertForm.thresholdPercent, null, { label_attr: { class: 'block text-sm font-semibold text-brand' } }) }}
+                            {{ form_widget(alertForm.thresholdPercent) }}
+                            {% if alertForm.thresholdPercent.vars.help %}
+                                <p class="text-sm text-slate-600">{{ alertForm.thresholdPercent.vars.help }}</p>
+                            {% endif %}
+                            {{ adminForm.field_errors(alertForm.thresholdPercent) }}
+                        </div>
+
+                        <div class="space-y-1">
+                            {{ form_label(alertForm.recipientEmailsAsText, null, { label_attr: { class: 'block text-sm font-semibold text-brand' } }) }}
+                            {{ form_widget(alertForm.recipientEmailsAsText) }}
+                            {% if alertForm.recipientEmailsAsText.vars.help %}
+                                <p class="text-sm text-slate-600">{{ alertForm.recipientEmailsAsText.vars.help }}</p>
+                            {% endif %}
+                            {{ adminForm.field_errors(alertForm.recipientEmailsAsText) }}
+                        </div>
+                    </div>
+                </fieldset>
+            {% endif %}
+
             <div class="flex flex-wrap gap-3">
                 <button type="submit" class="ml-auto inline-flex items-center gap-2 bg-brand-primary px-6 py-2 text-sm font-bold text-white hover:bg-brand-primary-hover button">{{ icons.icon('check') }}Enregistrer</button>
                 <a class="inline-flex items-center gap-2 border border-slate-200 px-6 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50" href="{{ path('admin_entreprise_index') }}">{{ icons.icon('x') }}Annuler</a>

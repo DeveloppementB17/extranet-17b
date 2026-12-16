@@ -16,6 +16,7 @@ final class SystemMailer
         #[Autowire('%app.mailer_from%')]
         private readonly string $fromAddress,
         private readonly LoggerInterface $logger,
+        private readonly BrevoApiHealthChecker $brevoApiHealthChecker,
         #[Autowire('%env(bool:MAILER_PHP_MAIL)%')]
         private readonly bool $usePhpMail = false,
     ) {
@@ -36,13 +37,47 @@ final class SystemMailer
 
     private function send(string $to, string $subject, string $textBody, ?string $htmlBody): void
     {
-        try {
-            if ($this->usePhpMail) {
+        if ($this->usePhpMail) {
+            try {
                 $this->sendViaPhpMail($to, $subject, $textBody, $htmlBody);
 
                 return;
-            }
+            } catch (\Throwable $exception) {
+                $this->logger->error('Envoi email impossible.', [
+                    'to' => $to,
+                    'subject' => $subject,
+                    'via' => 'php_mail',
+                    'exception' => $exception,
+                ]);
 
+                throw $exception;
+            }
+        }
+
+        // Si Brevo est déjà connu HS (auth), éviter l’aller-retour API et passer par mail().
+        $health = $this->brevoApiHealthChecker->getStatus();
+        if ($health->isAuthError()) {
+            try {
+                $this->sendViaPhpMail($to, $subject, $textBody, $htmlBody);
+                $this->logger->warning('Email envoyé via mail() (fallback : clé Brevo inactive/expirée).', [
+                    'to' => $to,
+                    'subject' => $subject,
+                ]);
+
+                return;
+            } catch (\Throwable $fallbackException) {
+                $this->logger->error('Envoi email impossible (fallback mail() après Brevo auth_error).', [
+                    'to' => $to,
+                    'subject' => $subject,
+                    'via' => 'php_mail_fallback',
+                    'exception' => $fallbackException,
+                ]);
+
+                throw $fallbackException;
+            }
+        }
+
+        try {
             $message = (new Email())
                 ->from($this->fromAddress)
                 ->to($to)
@@ -58,9 +93,32 @@ final class SystemMailer
             $this->logger->error('Envoi email impossible.', [
                 'to' => $to,
                 'subject' => $subject,
-                'via' => $this->usePhpMail ? 'php_mail' : 'symfony_mailer',
+                'via' => 'symfony_mailer',
                 'exception' => $exception,
             ]);
+
+            if ($this->brevoApiHealthChecker->isAuthFailureException($exception)) {
+                $this->brevoApiHealthChecker->recordAuthFailureFromSend($exception->getMessage());
+
+                try {
+                    $this->sendViaPhpMail($to, $subject, $textBody, $htmlBody);
+                    $this->logger->warning('Email envoyé via mail() après échec d’auth Brevo.', [
+                        'to' => $to,
+                        'subject' => $subject,
+                    ]);
+
+                    return;
+                } catch (\Throwable $fallbackException) {
+                    $this->logger->error('Envoi email impossible (fallback mail() après échec Brevo).', [
+                        'to' => $to,
+                        'subject' => $subject,
+                        'via' => 'php_mail_fallback',
+                        'exception' => $fallbackException,
+                    ]);
+
+                    throw $fallbackException;
+                }
+            }
 
             throw $exception;
         }

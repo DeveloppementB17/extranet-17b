@@ -65,8 +65,23 @@ class UserRepository extends ServiceEntityRepository
     }
 
     /**
+     * Administrateurs 17b (ROLE_17B_ADMIN).
+     *
      * @return list<User>
      */
+    public function find17bAdmins(): array
+    {
+        $users = $this->createQueryBuilder('u')
+            ->orderBy('u.email', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return array_values(array_filter(
+            $users,
+            static fn (User $user): bool => $user->is17bAdmin(),
+        ));
+    }
+
     /**
      * Comptes équipe 17b (admin ou user) pouvant reprendre documents / crédits temps.
      *

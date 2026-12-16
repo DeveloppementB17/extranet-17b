@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Alert\TimeCreditUsageAlertService;
 use App\Entity\Entreprise;
 use App\Entity\TimeCredit;
 use App\Entity\TimeCreditMovement;
@@ -21,6 +22,7 @@ final class TimeCreditInterventionCsvImporter
     public function __construct(
         private readonly TimeCreditRepository $timeCreditRepository,
         private readonly EntityManagerInterface $entityManager,
+        private readonly TimeCreditUsageAlertService $timeCreditUsageAlertService,
     ) {
     }
 
@@ -173,6 +175,9 @@ final class TimeCreditInterventionCsvImporter
             }
         }
 
+        /** @var array<int, TimeCredit> $touchedCredits */
+        $touchedCredits = [];
+
         foreach ($prepared as $row) {
             $line = $row['line'];
             $credit = $this->resolveCredit($creditsByDossier, $row['dossier']);
@@ -228,6 +233,9 @@ final class TimeCreditInterventionCsvImporter
             }
             $credit->addMovement($movement);
             $remainingByCreditId[$creditId] = $newRemaining;
+            if ($creditId > 0) {
+                $touchedCredits[$creditId] = $credit;
+            }
 
             $successes[] = $message;
             ++$imported;
@@ -235,6 +243,9 @@ final class TimeCreditInterventionCsvImporter
 
         if (!$dryRun && $imported > 0) {
             $this->entityManager->flush();
+            foreach ($touchedCredits as $credit) {
+                $this->timeCreditUsageAlertService->evaluateAfterBalanceChange($credit);
+            }
         }
 
         return [
@@ -363,6 +374,9 @@ final class TimeCreditInterventionCsvImporter
             }
         }
 
+        /** @var array<int, TimeCredit> $touchedCredits */
+        $touchedCredits = [];
+
         foreach ($prepared as $row) {
             $line = $row['line'];
             $credit = $row['credit'];
@@ -414,6 +428,9 @@ final class TimeCreditInterventionCsvImporter
             }
             $credit->addMovement($movement);
             $remainingByCreditId[$creditId] = $newRemaining;
+            if ($creditId > 0) {
+                $touchedCredits[$creditId] = $credit;
+            }
 
             $successes[] = $message;
             ++$imported;
@@ -421,6 +438,9 @@ final class TimeCreditInterventionCsvImporter
 
         if (!$dryRun && $imported > 0) {
             $this->entityManager->flush();
+            foreach ($touchedCredits as $credit) {
+                $this->timeCreditUsageAlertService->evaluateAfterBalanceChange($credit);
+            }
         }
 
         return [
