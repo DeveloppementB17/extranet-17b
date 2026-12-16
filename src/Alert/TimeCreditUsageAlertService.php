@@ -31,6 +31,7 @@ final class TimeCreditUsageAlertService
         private readonly SystemMailer $systemMailer,
         private readonly DurationFormatter $durationFormatter,
         private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly TimeCreditUsageAlertEmailBuilder $emailBuilder,
         private readonly LoggerInterface $logger,
     ) {
     }
@@ -224,46 +225,20 @@ final class TimeCreditUsageAlertService
             UrlGeneratorInterface::ABSOLUTE_URL,
         );
 
-        $subject = sprintf(
-            '[Extranet 17b] Alerte crédit temps — %s (%d %%)',
-            $entrepriseName,
-            $usedPercent,
-        );
-
-        $textBody = implode("\n", [
-            sprintf('Bonjour,'),
-            '',
-            sprintf(
-                'Le crédit temps « %s » de %s a atteint %d %% d’utilisation (seuil configuré : %d %%).',
-                $label,
-                $entrepriseName,
-                $usedPercent,
-                $threshold,
-            ),
-            '',
-            sprintf('Total alloué : %s', $total),
-            sprintf('Temps restant : %s', $remaining),
-            '',
-            sprintf('Consulter le crédit : %s', $url),
-            '',
-            '— Extranet 17b',
-        ]);
-
-        $htmlBody = sprintf(
-            '<p>Bonjour,</p><p>Le crédit temps <strong>%s</strong> de <strong>%s</strong> a atteint <strong>%d&nbsp;%%</strong> d’utilisation (seuil configuré&nbsp;: %d&nbsp;%%).</p><ul><li>Total alloué&nbsp;: %s</li><li>Temps restant&nbsp;: %s</li></ul><p><a href="%s">Consulter le crédit</a></p><p>— Extranet 17b</p>',
-            htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-            htmlspecialchars($entrepriseName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-            $usedPercent,
-            $threshold,
-            htmlspecialchars($total, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-            htmlspecialchars($remaining, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-            htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        $message = $this->emailBuilder->build(
+            entrepriseName: $entrepriseName,
+            creditLabel: $label,
+            usedPercent: $usedPercent,
+            thresholdPercent: $threshold,
+            totalLabel: $total,
+            remainingLabel: $remaining,
+            creditUrl: $url,
         );
 
         $sent = [];
         foreach ($emails as $email) {
             try {
-                $this->systemMailer->sendHtml($email, $subject, $textBody, $htmlBody);
+                $this->systemMailer->sendHtml($email, $message['subject'], $message['text'], $message['html']);
                 $sent[] = $email;
             } catch (\Throwable $exception) {
                 $this->logger->error('Échec envoi alerte crédit temps.', [
