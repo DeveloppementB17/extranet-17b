@@ -154,6 +154,16 @@ final class EntrepriseAlertTest extends DocumentWebTestCase
         $em->flush();
         $alertService->evaluateAfterBalanceChange($credit);
         self::assertEmailCount(2);
+
+        // Crédit archivé au-dessus du seuil : email OK, mais pas de bandeau.
+        $credit->setRemainingMinutes(0);
+        $credit->setArchived(true);
+        $em->flush();
+        $alertService->evaluateAfterBalanceChange($credit);
+
+        $browser->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        self::assertStringNotContainsString('Crédit alerte test', (string) $browser->getResponse()->getContent());
     }
 
     public function testEnabledAlertRequiresAtLeastOneEmail(): void

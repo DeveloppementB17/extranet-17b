@@ -118,7 +118,10 @@ final class TimeCreditUsageAlertService
             $credits = $this->timeCreditRepository->findByEntrepriseOrdered($entreprise);
 
             foreach ($credits as $credit) {
-                if ($credit->getTotalMinutes() <= 0) {
+                // Les crédits archivés (épuisés / clos) ne polluent pas le bandeau.
+                // L’email au franchissement reste géré dans evaluateAfterBalanceChange
+                // même si le crédit vient d’être archivé dans la même opération.
+                if ($credit->isArchived() || $credit->getTotalMinutes() <= 0) {
                     continue;
                 }
 
