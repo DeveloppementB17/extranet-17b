@@ -210,7 +210,8 @@ final class ImportSeoClientsListCommand extends Command
             }
 
             $developer = $this->resolveDevUser($dev);
-            $projectManager = $this->resolveCdpUser($cdp);
+            // Chef de projet = référent SEO (1re colonne), pas la colonne CDP externe.
+            $projectManager = $this->resolveSeoUser($seoLead);
 
             $accompaniment
                 ->setEnabled($enabled)
@@ -222,9 +223,10 @@ final class ImportSeoClientsListCommand extends Command
                 ->setProjectManager($projectManager)
                 ->touch();
 
-            $seoEmail = self::SEO_EMAILS[mb_strtolower($seoLead)] ?? null;
-            if ($seoEmail !== null) {
-                $seoEmailsToGrant[$seoEmail] = true;
+            if ($projectManager instanceof User) {
+                $seoEmailsToGrant[$projectManager->getEmail()] = true;
+            } elseif ($seoLead !== '') {
+                $io->warning(sprintf('SEO lead introuvable pour « %s » (%s)', $clientName, $seoLead));
             }
 
             if (!$dryRun) {
@@ -250,9 +252,9 @@ final class ImportSeoClientsListCommand extends Command
                 $dossier !== '' ? $dossier : 'sans dossier',
                 $yearlyHours,
                 $developer ? ', dev '.$developer->getEmail() : '',
-                $projectManager ? ', cdp '.$projectManager->getDisplayName() : ($cdp !== '' ? ', cdp « '.$cdp.' » introuvable' : ''),
+                $projectManager ? ', cdp/seo '.$projectManager->getEmail() : '',
                 $enabled ? '' : ', inactif',
-                $seoLead !== '' ? ', seo '.$seoLead : '',
+                $cdp !== '' ? ', cdp externe « '.$cdp.' »' : '',
             ));
         }
 
@@ -358,34 +360,16 @@ final class ImportSeoClientsListCommand extends Command
         return $user instanceof User ? $user : null;
     }
 
-    private function resolveCdpUser(string $cdp): ?User
+    private function resolveSeoUser(string $seoLead): ?User
     {
-        $cdp = trim($cdp);
-        if ($cdp === '') {
+        $key = mb_strtolower(trim($seoLead));
+        if ($key === '' || !isset(self::SEO_EMAILS[$key])) {
             return null;
         }
 
-        $users = $this->userRepository->createQueryBuilder('u')
-            ->orderBy('u.email', 'ASC')
-            ->getQuery()
-            ->getResult();
+        $user = $this->userRepository->findOneBy(['email' => self::SEO_EMAILS[$key]]);
 
-        $needle = $this->normalizePerson($cdp);
-        foreach ($users as $user) {
-            if (!$user instanceof User) {
-                continue;
-            }
-            $display = $this->normalizePerson($user->getDisplayName());
-            $emailLocal = $this->normalizePerson(explode('@', $user->getEmail())[0] ?? '');
-            if ($display !== '' && ($display === $needle || str_contains($display, $needle) || str_contains($needle, $display))) {
-                return $user;
-            }
-            if ($emailLocal !== '' && str_contains($needle, $emailLocal)) {
-                return $user;
-            }
-        }
-
-        return null;
+        return $user instanceof User ? $user : null;
     }
 
     /**
@@ -429,14 +413,6 @@ final class ImportSeoClientsListCommand extends Command
     private function normalizeName(string $name): string
     {
         return trim(preg_replace('/\s+/u', ' ', $name) ?? $name);
-    }
-
-    private function normalizePerson(string $value): string
-    {
-        $value = mb_strtolower(trim($value));
-        $value = strtr($value, ['é' => 'e', 'è' => 'e', 'ê' => 'e', 'à' => 'a', 'ù' => 'u', 'ô' => 'o', 'î' => 'i', '-' => ' ', '_' => ' ', '.' => ' ']);
-
-        return trim(preg_replace('/\s+/u', ' ', $value) ?? $value);
     }
 
     private function looksStopped(string $name): bool
